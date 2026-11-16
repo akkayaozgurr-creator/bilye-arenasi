@@ -32,3 +32,8 @@ test('HTTP controls reject foreign origins and bad tokens; state survives restar
     assert.equal((await fetch(base+'/../package.json')).status,404);
   }finally{await stop();rmSync(dir,{recursive:true,force:true});}
 });
+
+test('installed TikTok connector exports a compatible connection class without connecting',async()=>{
+  const mod=await import('tiktok-live-connector');
+  assert.equal(typeof mod.TikTokLiveConnection,'function');
+});

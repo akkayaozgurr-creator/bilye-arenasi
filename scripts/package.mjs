@@ -12,7 +12,7 @@ if(!nodeLicense.ok)throw new Error('Node license unavailable');writeFileSync(joi
 // Include corresponding upstream sources for any bundled AGPL packages, not only minified npm outputs.
 
 const sources=join(dest,'third-party-sources');mkdirSync(sources,{recursive:true});
-for(const name of ['tiktok-live-connector','tiktok-live-proto','tiktok-live-api-sdk']){
+for(const name of ['tiktok-live-connector','tiktok-live-proto']){
   const {readFileSync}=await import('node:fs');
   const pkg=JSON.parse(readFileSync(join('node_modules',name,'package.json'),'utf8'));
   const response=await fetch('https://registry.npmjs.org/'+name+'/'+pkg.version);

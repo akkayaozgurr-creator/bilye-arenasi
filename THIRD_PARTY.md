@@ -10,9 +10,9 @@ lib/tiktok.mjs içindeki hediye alanı normalizasyonu ve seri tamamlanma filtres
 ## Çalışma bağımlılıkları
 
 - three 0.170.0 — MIT — https://github.com/mrdoob/three
-- ws 8.18.3 — MIT — https://github.com/websockets/ws
+- ws 8.23.0 — MIT — https://github.com/websockets/ws
 - tiktok-live-connector 2.5.0 — AGPL-3.0-only — https://github.com/zerodytrash/TikTok-Live-Connector
 - TikTok bağlantısının geçişli bağımlılıkları dahil her paketin LICENSE dosyası node_modules içinde korunur.
 - Node.js — licenses and third-party notices in portable node/LICENSE.
 
-Windows paketleme aracı TikTok connector, proto ve API SDK için npm'in sürüm metadata'sındaki gitHead ile eşleşen kaynak arşivlerini third-party-sources içine indirir. Paketleme kaynak veya lisans indirmesi başarısızsa durur. Test araçları (Playwright) Windows yayıncı paketine dahil değildir.
+Windows paketleme aracı AGPL lisanslı TikTok connector ve proto için npm'in sürüm metadata'sındaki gitHead ile eşleşen kaynak arşivlerini third-party-sources içine indirir. Paketleme kaynak veya lisans indirmesi başarısızsa durur. Test araçları (Playwright) Windows yayıncı paketine dahil değildir.

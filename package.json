@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "three": "0.170.0",
-    "ws": "8.18.3",
+    "ws": "8.23.0",
     "tiktok-live-connector": "2.5.0"
   },
   "devDependencies": {
