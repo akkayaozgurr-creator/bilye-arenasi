@@ -78,14 +78,14 @@ const starsGeo=new THREE.BufferGeometry(),starPos=[];
 for(let i=0;i<500;i++){const s=i*1.3;starPos.push((hash(i+'x')%240)-120,height(s)+10+(hash(i+'y')%80),-s);}
 starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
 scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0x8eeedd,size:0.13,transparent:true,opacity:0.65})));
-const sphereGeo=new THREE.SphereGeometry(RADIUS,24,16),ringGeo=new THREE.TorusGeometry(RADIUS*0.85,0.052,6,28);
+const sphereGeo=new THREE.SphereGeometry(RADIUS,24,16),ringGeo=new THREE.TorusGeometry(RADIUS*1.005,0.018,6,36);
 function ensureMarbles(players){
   const ids=new Set(players.map(p=>p.id));
   for(const[id,group]of meshes)if(!ids.has(id)){
     scene.remove(group);group.children.forEach(c=>{if(c.material)c.material.dispose();});meshes.delete(id);labels.get(id)?.remove();labels.delete(id);
   }
   for(const p of players)if(!meshes.has(p.id)){
-    const color=new THREE.Color().setHSL(p.color/360,0.75,0.55);
+    const color=new THREE.Color().setHSL(p.color/360,0.85,0.40);
     const group=new THREE.Group();
     const ball=new THREE.Mesh(sphereGeo,new THREE.MeshPhysicalMaterial({color,metalness:0.3,roughness:0.12,clearcoat:1,clearcoatRoughness:0.1}));
     ball.castShadow=true;ball.receiveShadow=true;group.add(ball);
@@ -117,14 +117,15 @@ function cameraPose(snap,now,mini=false){
     target=snap.active.find(p=>p.id===focus.id)||target;mode=focus.kind==='lead'?'side':'close';
   }else if(mode==='auto'){
     const duel=order[1]&&lead&&lead.finish===null&&lead.s-order[1].s<2.7;
-    mode=duel?'side':Math.floor(now/1000)%18>=14?'close':'wide';
+    const cycle=snap.time%18;
+    mode=duel&&cycle>9&&cycle<12?'side':cycle>=15?'close':'wide';
   }
   if(snap.phase==='lobby'||snap.phase==='countdown'){target={s:7,l:0};mode='lobby';}
   if(snap.phase==='results'){target={s:LENGTH-2,l:0};mode='wide';}
   look.copy(v(target.s,target.l,0.5));
   if(mode==='close'){desiredPos.copy(look).add(new THREE.Vector3(3.4,2.0,-4.2));look.y+=0.15;}
-  else if(mode==='side'){desiredPos.copy(look).add(new THREE.Vector3(7.5,4.2,3));look.z-=1;}
-  else if(mode==='lobby'){desiredPos.copy(look).add(new THREE.Vector3(11,20,18));}
+  else if(mode==='side'){desiredPos.copy(look).add(new THREE.Vector3(8,6,6));look.z-=1;}
+  else if(mode==='lobby'){desiredPos.copy(look).add(new THREE.Vector3(4,26,18));}
   else{desiredPos.copy(look).add(new THREE.Vector3(11,24,24));look.z-=9;}
   if(mini){miniCamera.position.copy(desiredPos);miniCamera.lookAt(look);return;}
   // Reframe below the top broadcast HUD without cropping the bottom safe area.
@@ -134,7 +135,9 @@ function cameraPose(snap,now,mini=false){
   sun.position.copy(look).add(new THREE.Vector3(25,55,20));sun.target.position.copy(look);sun.target.updateMatrixWorld();
 }
 function placeLabels(snap){
-  const w=stage.clientWidth,h=stage.clientHeight,boxes=[],order=rank(snap.active);
+  const w=stage.clientWidth,h=stage.clientHeight,boxes=[{x:w*.05,y:h*.23,w:w*.38,h:h*.17}],order=rank(snap.active);
+  if(replay)boxes.push({x:w*.62,y:h*.46,w:w*.32,h:h*.15});
+  const lines=[];
   for(const l of labels.values())l.hidden=true;
   for(const [i,p]of order.entries()){
     const label=labels.get(p.id);if(!label)continue;
@@ -142,17 +145,28 @@ function placeLabels(snap){
     if(point.z< -1||point.z>1)continue;
     let x=(point.x+1)*w/2,y=(1-point.y)*h/2;
     if(x<10||x>w-10||y<h*.20||y>h*.70)continue;
-    label.textContent='@'+p.name;label.classList.toggle('leader',i===0);label.hidden=false;
+    label.textContent='@'+p.name;label.classList.toggle('leader',replay?p.id===replay.id:i===0);label.hidden=false;
     const lw=Math.min(w*.34,label.offsetWidth),lh=label.offsetHeight;
     x=Math.max(lw/2+8,Math.min(w-lw/2-8,x));
-    for(let tries=0;tries<8;tries++){
-      const box={x:x-lw/2,y:y-lh,w:lw,h:lh};
-      if(!boxes.some(b=>box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y)){boxes.push(box);break;}
-      y-=lh+2;
+    const anchorX=x,anchorY=y;let placed=false;
+    for(let tries=0;tries<7;tries++){
+      const box={x:x-lw/2-2,y:y-lh-2,w:lw+4,h:lh+4};
+      if(!boxes.some(b=>box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y)&&y>h*.21){
+        boxes.push(box);placed=true;break;
+      }
+      y-=lh+3;
     }
-    if(y<h*.21){label.hidden=true;continue;}
+    if(!placed||anchorY-y>h*.13){label.hidden=true;continue;}
     label.style.left=x+'px';label.style.top=y+'px';
+    if(anchorY-y>5){
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',String(anchorX));line.setAttribute('y1',String(anchorY));
+      line.setAttribute('x2',String(x));line.setAttribute('y2',String(y));
+      line.setAttribute('stroke','hsla('+p.color+',80%,75%,.55)');line.setAttribute('stroke-width','1');
+      lines.push(line);
+    }
   }
+  $('labelLines').replaceChildren(...lines);
 }
 function resize(){
   renderer.setSize(stage.clientWidth,stage.clientHeight,false);camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();
