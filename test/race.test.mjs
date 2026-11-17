@@ -94,3 +94,7 @@ for(const n of [1,3,9,32])test(n+' marbles finish or time out with finite physic
 });
 
 test('legacy race upgrade retains all participants and resets old finishes',()=>{const r=new Race();r.gift(user(),'1');const save=r.save();save.phase='race';save.active[0].finish=10;const restored=new Race(save);assert.equal(restored.phase,'lobby');assert.equal(restored.active.length,1);assert.equal(restored.active[0].finish,null);});
+
+test('fallen marbles retire without teleporting or receiving a speed boost',()=>{
+ const r=new Race();r.gift(user(),'1');r.begin();const p=r.active[0],b=r.physics.bodies.get(p.id);b.position.y=-100;r.step(1/120);assert.equal(p.dnf,true);assert.ok(p.pos.y< -99);assert.equal(p.finish,null);assert.equal(r.physics.bodies.has(p.id),false);
+});

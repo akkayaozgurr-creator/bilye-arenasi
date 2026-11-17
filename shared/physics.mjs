@@ -16,7 +16,7 @@ export class Physics {
   const {bumpers,spinners}=obstacles(key);
   for(const o of bumpers){const p=world(o.s,o.l,.45,key);const b=new C.Body({mass:0,material:ground,shape:new C.Sphere(o.r),position:new C.Vec3(p.x,p.y,p.z)});this.world.addBody(b);}
   for(const o of spinners){const p=world(o.s,o.l,.5,key),b=new C.Body({type:C.Body.KINEMATIC,material:ground,shape:new C.Box(new C.Vec3(o.length,.26,.23)),position:new C.Vec3(p.x,p.y,p.z)});b.angularVelocity.set(0,o.speed,0);b.quaternion.setFromAxisAngle(new C.Vec3(0,1,0),time*o.speed);this.world.addBody(b);this.spinners.push(b);}
-  for(const p of players){if(p.finish!==null)continue;const pos=p.pos||world(p.s,p.l,RADIUS+.015,key),b=new C.Body({mass:1,material:marble,shape:new C.Sphere(RADIUS),position:new C.Vec3(pos.x,pos.y,pos.z),linearDamping:.06,angularDamping:.035});
+  for(const p of players){if(p.finish!==null||p.dnf)continue;const pos=p.pos||world(p.s,p.l,RADIUS+.015,key),b=new C.Body({mass:1,material:marble,shape:new C.Sphere(RADIUS),position:new C.Vec3(pos.x,pos.y,pos.z),linearDamping:.06,angularDamping:.035});
    if(p.velocity)b.velocity.set(...p.velocity);if(p.spin)b.angularVelocity.set(...p.spin);if(p.rotation)b.quaternion.set(...p.rotation);
    this.world.addBody(b);this.bodies.set(p.id,b);
   }
@@ -26,8 +26,8 @@ export class Physics {
   for(const p of players){const b=this.bodies.get(p.id);if(!b||p.finish!==null)continue;
    const prev=p.s,pr=project(b.position,p.s,this.key);p.s=pr.s;p.l=pr.l;const f=frame(p.s,this.key);p.vs=b.velocity.x*f.tx+b.velocity.z*f.tz;p.vl=b.velocity.x*f.nx+b.velocity.z*f.nz;
    if(p.s>p.best+.15){p.best=p.s;p.stuck=0;}else p.stuck+=dt;
-   // Recovery only for an actual fall or a long stationary jam; never steers runners.
-   if(b.position.y<height(p.s,p.l,this.key)-4 || p.stuck>20){const pos=world(Math.max(0,p.s-3),Math.sign(p.l||1)*4.5,RADIUS+.1,this.key);b.position.set(pos.x,pos.y,pos.z);b.velocity.set(0,0,0);b.angularVelocity.set(0,0,0);p.stuck=0;p.rescues++;emit('rescue',{id:p.id,name:p.name});}
+   // No scripted steering, speed boost or teleport: a fallen marble retires.
+   if(b.position.y<height(p.s,p.l,this.key)-4){p.dnf=true;p.pos={x:b.position.x,y:b.position.y,z:b.position.z};this.world.removeBody(b);this.bodies.delete(p.id);emit('retired',{id:p.id,name:p.name});continue;}
    const len=trackLength(this.key);
    if(prev<len&&p.s>=len){p.finish=time-dt+dt*Math.max(0,Math.min(1,(len-prev)/(p.s-prev)));emit('finish',{id:p.id,name:p.name});this.world.removeBody(b);this.bodies.delete(p.id);}
    p.pos={x:b.position.x,y:b.position.y,z:b.position.z};p.velocity=b.velocity.toArray();p.spin=b.angularVelocity.toArray();p.rotation=b.quaternion.toArray();

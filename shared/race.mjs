@@ -84,7 +84,7 @@ export class Race {
   rank() {
     return [...this.active].sort((a,b) => {
       if (a.finish !== null || b.finish !== null) return (a.finish ?? Infinity) - (b.finish ?? Infinity) || a.order - b.order;
-      return b.s - a.s || a.order - b.order;
+      return Number(!!a.dnf)-Number(!!b.dnf) || b.s - a.s || a.order - b.order;
     });
   }
   chat(user, comment) {

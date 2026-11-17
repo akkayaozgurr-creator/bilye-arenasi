@@ -116,12 +116,12 @@ function updateMarbles(snap){
 }
 function rank(players){return [...players].sort((a,b)=>{
   if(a.finish!==null||b.finish!==null)return(a.finish??Infinity)-(b.finish??Infinity)||a.order-b.order;
-  return b.s-a.s||a.order-b.order;
+  return Number(!!a.dnf)-Number(!!b.dnf)||b.s-a.s||a.order-b.order;
 });}
 const look=new THREE.Vector3(),desiredPos=new THREE.Vector3(),smoothLook=new THREE.Vector3();
 let cameraReady=false;
 function cameraPose(snap,now,mini=false){
-  const order=rank(snap.active),lead=order.find(p=>p.finish===null)||order[0];
+  const order=rank(snap.active),lead=order.find(p=>p.finish===null&&!p.dnf)||order[0];
   let target=lead||{s:8,l:0},mode=$('camera').value;
   if(mini)mode='wide';
   else if(replay){target=snap.active.find(p=>p.id===replay.id)||target;mode='side';}
@@ -204,7 +204,7 @@ function onEvents(snap){
     if(e.type==='joined'){text='@'+e.name+' · yarışa katıldı';if(snap.phase!=='race')banner('ARENA SENİN','@'+e.name);}
     if(e.type==='queued'){text='@'+e.name+' · '+e.targetRound+'. yarışa kaydoldu';if(!replay&&!focus)banner('SONRAKİ YARIŞA KAYIT','@'+e.name);}
     if(e.type==='thanks'){text='@'+e.name+' · mevcut bilyeye destek';const m=meshes.get(e.id);if(m)m.userData.flash=performance.now()+1500;}
-    if(e.type==='rescue'){text='@'+e.name+' · son kontrol noktasına alındı';}
+    if(e.type==='retired'){text='@'+e.name+' · parkur dışına çıktı (DNF)';}
     if(e.type==='lead'){
       text='@'+e.name+' · yeni lider';
       banner('YENİ LİDER','@'+e.name);focus={id:e.id,until:performance.now()+3500,kind:'lead'};
