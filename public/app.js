@@ -35,7 +35,7 @@ function roadMesh(start,end,half,material,lift=0){
     const l=(j/cols*2-1)*(typeof half==='function'?half(s):half),p=world(s,l,lift);
     positions.push(p.x,p.y,p.z);
   }}
-  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const a=i*(cols+1)+j,b=a+cols+1;indices.push(a,b,a+1,b,b+1,a+1);}
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const a=i*(cols+1)+j,b=a+cols+1;indices.push(a,a+1,b,b,a+1,b+1);}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;environment.add(mesh);return mesh;
 }
@@ -130,17 +130,23 @@ function cameraPose(snap,now,mini=false){
   }else if(mode==='auto'){
     const duel=order[1]&&lead&&lead.finish===null&&lead.s-order[1].s<2.7;
     const cycle=snap.time%18;
-    mode=duel&&cycle>9&&cycle<12?'side':cycle>=15?'close':'wide';
+    mode=Math.abs(trackFrame(target.s,themeKey||'neon').k)>0&&cycle<5?'overview':duel&&cycle>9&&cycle<12?'side':cycle>=15?'close':'wide';
   }
   if(snap.phase==='lobby'||snap.phase==='countdown'){target={s:7,l:0};mode='lobby';}
   if(snap.phase==='results'){target={s:trackLength(themeKey||'neon')-2,l:0};mode='wide';}
   look.copy(target.pos?new THREE.Vector3(target.pos.x,target.pos.y,target.pos.z):v(target.s,target.l,.5));
   const direction=trackFrame(target.s,themeKey||'neon');
   const offset=(across,up,behind)=>new THREE.Vector3(direction.nx*across-direction.tx*behind,up,direction.nz*across-direction.tz*behind);
-  if(mode==='close'){desiredPos.copy(look).add(offset(3.4,2,-4.2));look.y+=0.15;}
+  if(mode==='overview'){
+    const t=THEMES[themeKey||'neon'],a=t.straight,arc=t.radius*Math.PI;
+    if(target.s>=a&&target.s<=a+arc)look.set(t.radius,height(target.s,0,themeKey),-a);
+    else if(target.s>=2*a+arc&&target.s<=2*a+2*arc)look.set(3*t.radius,height(target.s,0,themeKey),0);
+    desiredPos.copy(look).add(new THREE.Vector3(0,125,30));
+  }
+  else if(mode==='close'){desiredPos.copy(look).add(offset(3.4,2,-4.2));look.y+=0.15;}
   else if(mode==='side'){desiredPos.copy(look).add(offset(8,6,6));look.z-=1;}
   else if(mode==='lobby'){desiredPos.copy(look).add(offset(4,26,18));}
-  else{desiredPos.copy(look).add(offset(11,24,24));look.x+=direction.tx*9;look.z+=direction.tz*9;}
+  else{desiredPos.copy(look).add(offset(8,34,32));look.x+=direction.tx*9;look.z+=direction.tz*9;}
   if(mini){miniCamera.position.copy(desiredPos);miniCamera.lookAt(look);return;}
   // Reframe below the top broadcast HUD without cropping the bottom safe area.
   if(!cameraReady){camera.position.copy(desiredPos);smoothLook.copy(look);cameraReady=true;}
