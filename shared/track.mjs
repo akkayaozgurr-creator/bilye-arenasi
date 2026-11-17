@@ -1,39 +1,50 @@
-export const LENGTH = 580;
-export const RADIUS = 0.38;
-export const THEMES = {
-  neon: { name: 'Neon Arena', sky: 0x07131d, road: 0x183a48, rail: 0x42ead5, accent: 0xff9552 },
-  ice: { name: 'Buz Vadisi', sky: 0x142638, road: 0x6d9db1, rail: 0xc4fbff, accent: 0x668cff },
-  lava: { name: 'Lav Fabrikası', sky: 0x1d1019, road: 0x44303a, rail: 0xff784a, accent: 0xffce67 }
+export const RADIUS=.38;
+export const THEMES={
+ neon:{name:'Neon Arena',sky:0x07131d,road:0x183a48,rail:0x42ead5,accent:0xff9552,radius:20,straight:170,grade:.105},
+ nature:{name:'Doğa Yarışı',sky:0xb6d9dc,road:0xd7bb83,rail:0x705239,accent:0x788b62,radius:26,straight:155,grade:.105},
+ ice:{name:'Buz Vadisi',sky:0x98c4da,road:0xb6d9e4,rail:0xe5fcff,accent:0x668cff,radius:23,straight:160,grade:.105},
+ lava:{name:'Lav Fabrikası',sky:0x21131b,road:0x51404a,rail:0xff784a,accent:0xffce67,radius:18,straight:175,grade:.105}
 };
-export function center(s) { return 12 * Math.sin(s / 42) + 5 * Math.sin(s / 19); }
-export function slopeX(s) { return 12 / 42 * Math.cos(s / 42) + 5 / 19 * Math.cos(s / 19); }
-export function curvature(s) { return -12 / (42 * 42) * Math.sin(s / 42) - 5 / (19 * 19) * Math.sin(s / 19); }
-export function height(s, l = 0) {
-  const bumps = s > 405 && s < 460 ? 0.10 * Math.sin(s * 2) * Math.sin(Math.PI * (s - 405) / 55) : 0;
-  return 72 - s * 0.105 + 0.22 * Math.sin(s / 15) + bumps + 0.014 * l * l;
+export function trackLength(key='neon'){const t=THEMES[key];return t.straight*3+Math.PI*t.radius*2;}
+export const LENGTH=trackLength();
+// Arc-length parameterized straights and semicircles: continuous tangent through real 180° turns.
+export function frame(s,key='neon'){
+ const {straight:a,radius:r}=THEMES[key],arc=Math.PI*r;
+ let x=0,z=0,tx=0,tz=-1,k=0;
+ if(s<=a){z=-s;}
+ else if(s<=a+arc){const u=(s-a)/r;x=r-r*Math.cos(u);z=-a-r*Math.sin(u);tx=Math.sin(u);tz=-Math.cos(u);k=1/r;}
+ else if(s<=2*a+arc){x=2*r;z=-a+s-a-arc;tx=0;tz=1;}
+ else if(s<=2*a+2*arc){const u=(s-2*a-arc)/r;x=3*r-r*Math.cos(u);z=r*Math.sin(u);tx=Math.sin(u);tz=Math.cos(u);k=-1/r;}
+ else{x=4*r;z=-(s-2*a-2*arc);tx=0;tz=-1;}
+ return {x,z,tx,tz,nx:-tz,nz:tx,k};
 }
-export function width(s) {
-  if (s > 220 && s < 275) return 5.8 - 3.0 * Math.sin(Math.PI * (s - 220) / 55);
-  return 5.8;
+export function height(s,l=0,key='neon'){return 90-s*THEMES[key].grade+.009*l*l;}
+export function width(){return 5.8;}
+export function world(s,l=0,lift=0,key='neon'){const f=frame(s,key);return{x:f.x+f.nx*l,y:height(s,l,key)+lift,z:f.z+f.nz*l};}
+export function project(pos,hint=0,key='neon'){
+ let best=Infinity,result={s:hint,l:0};
+ for(let s=Math.max(-8,hint-15);s<=Math.min(trackLength(key)+20,hint+15);s+=.5){const f=frame(s,key),dx=pos.x-f.x,dz=pos.z-f.z,d=dx*dx+dz*dz;if(d<best){best=d;result={s:s+dx*f.tx+dz*f.tz,l:dx*f.nx+dz*f.nz};}}
+ return result;
 }
-export function world(s, l = 0, lift = 0) { return { x: center(s) + l, y: height(s, l) + lift, z: -s }; }
-export function section(s) {
-  if (s < 85) return 'Start rampası';
-  if (s < 155) return 'S virajları';
-  if (s < 220) return 'Dönen kanatlar';
-  if (s < 275) return 'Daralan huni';
-  if (s < 405) return 'Çift koridor';
-  if (s < 470) return 'Sekmeli zemin';
-  return 'Final düzlüğü';
+export function obstacles(key='neon'){
+ const t=THEMES[key],len=trackLength(key),bumpers=[],spinners=[];
+ for(let i=0;i<22;i++){const s=48+i*(len-100)/22;const l=[-3.7,2.8,-1.4,3.8,0,-2.8][(i+(key==='nature'?2:0))%6];bumpers.push({s,l,r:i%4===0?1.05:.7});}
+ for(let i=0;i<4;i++)spinners.push({s:100+i*(len-160)/4,l:i%2?2:-2,length:key==='nature'?1.8:2.3,speed:(i%2?-.45:.4)});
+ return{bumpers,spinners};
 }
-export const BUMPERS = [
-  { s: 103, l: -2.8, r: 0.8 }, { s: 119, l: 2.5, r: 0.8 },
-  { s: 138, l: 0, r: 1.0 }, { s: 287, l: -3.0, r: 0.85 },
-  { s: 329, l: -3.5, r: 0.8 }, { s: 354, l: -1.8, r: 0.8 },
-  { s: 380, l: 3.3, r: 1.0 }, { s: 427, l: 0, r: 0.7 }
-];
-export const SPINNERS = [{ s: 172, l: 0, length: 4.1, speed: 0.75 }, { s: 204, l: 0, length: 3.6, speed: -0.9 }];
-export function hash(text) { let h = 2166136261; for (const c of String(text)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-export function clean(text, max = 64) {
-  return Array.from(String(text ?? '').replace(/[\p{Cc}\p{Cf}]/gu, '').trim()).slice(0, max).join('');
+export const BUMPERS=obstacles().bumpers,SPINNERS=obstacles().spinners;
+export function section(s,key='neon'){const t=THEMES[key],a=t.straight,arc=t.radius*Math.PI;if(s<45)return 'Start rampası';if(s<a)return key==='nature'?'Kaya bahçesi':'Neon slalom';if(s<a+arc)return '180° U dönüşü';if(s<2*a+arc)return key==='nature'?'Dönen kütükler':'Dönen kanatlar';if(s<2*a+2*arc)return 'İkinci U dönüşü';return 'Final düzlüğü';}
+export function surface(key='neon'){
+ const vertices=[],indices=[],rows=Math.ceil((trackLength(key)+30)/2),cols=8;
+ for(let i=0;i<=rows;i++){const s=-8+i*(trackLength(key)+30)/rows;for(let j=0;j<=cols;j++){const l=(j/cols*2-1)*width(s);const p=world(s,l,0,key);vertices.push(p.x,p.y,p.z);}}
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const a=i*(cols+1)+j,b=a+cols+1;indices.push(a,a+1,b,b,a+1,b+1);}
+ // Solid side walls share exactly the same visible and physical triangles.
+ for(const side of [-1,1])for(let i=0;i<rows;i++){
+ const s=-8+i*(trackLength(key)+30)/rows,e=-8+(i+1)*(trackLength(key)+30)/rows,n=vertices.length/3;
+ for(const [u,h]of [[s,0],[e,0],[s,1.6],[e,1.6]]){const p=world(u,side*width(u),h,key);vertices.push(p.x,p.y,p.z);}
+ indices.push(n,n+1,n+2,n+1,n+3,n+2);
+ }
+ return{vertices,indices};
 }
+export function hash(text){let h=2166136261;for(const c of String(text)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+export function clean(text,max=64){return Array.from(String(text??'').replace(/[\p{Cc}\p{Cf}]/gu,'').trim()).slice(0,max).join('');}

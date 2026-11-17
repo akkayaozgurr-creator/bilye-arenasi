@@ -28,13 +28,18 @@ try{
     await page.waitForTimeout(900);await page.locator('#stage').screenshot({path:'test-results/lobby-'+n+'.png'});
     if(n===32)console.log('ARENA_PREVIEW_LOBBY='+(await page.locator('#stage').screenshot({type:'jpeg',quality:65})).toString('base64'));
   }
+  for(const theme of ['nature','ice','lava','neon']){
+    await page.selectOption('#trackSelect',theme);await page.waitForFunction(key=>window.__arena.state.theme===key,theme);
+    await page.waitForTimeout(650);await page.locator('#stage').screenshot({path:'test-results/'+theme+'-lobby.png'});
+  }
+  assert.equal(await page.evaluate(()=>new Set(window.__arena.state.active.map(p=>p.color)).size),32);
   await page.fill('#demoName','Özgür ŞİĞ');await page.click('#gift');await page.waitForTimeout(150);
   assert.equal(await page.evaluate(()=>window.__arena.state.active.length),32);
   await page.fill('#demoName','<img src=x onerror=alert(1)>');await page.click('#gift');
   await page.waitForFunction(()=>window.__arena.state.queue.length===1);
   assert.equal(await page.locator('#stage img').count(),0);
   await page.click('#start');await page.waitForFunction(()=>window.__arena.state.phase==='race');
-  await page.waitForFunction(()=>window.__arena.replay,null,{timeout:20000});
+  await page.waitForFunction(()=>window.__arena.replay,null,{timeout:60000});
   const replayTime=await page.evaluate(()=>window.__arena.state.time);
   await page.waitForTimeout(700);
   assert.ok(await page.evaluate(()=>window.__arena.state.time)>replayTime,'live simulation continues during replay');

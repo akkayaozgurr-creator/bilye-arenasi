@@ -16,3 +16,5 @@ lib/tiktok.mjs içindeki hediye alanı normalizasyonu ve seri tamamlanma filtres
 - Node.js — licenses and third-party notices in portable node/LICENSE.
 
 Windows paketleme aracı AGPL lisanslı TikTok connector ve proto için npm'in sürüm metadata'sındaki gitHead ile eşleşen kaynak arşivlerini third-party-sources içine indirir. Paketleme kaynak veya lisans indirmesi başarısızsa durur. Test araçları (Playwright) Windows yayıncı paketine dahil değildir.
+
+- cannon-es 0.20.0: MIT, https://github.com/pmndrs/cannon-es — 3D katı cisim fiziği; lisansı node_modules/cannon-es/LICENSE içinde.

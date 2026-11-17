@@ -82,6 +82,7 @@ async function control(c){
     const names=['Özgür','Ada','Deniz','Ece','Mert','Selin','Arda','İpek','Can','Duru','Efe','Maya','Bora','Ela','Ali','Lina','Sarp','Derin','Yağmur','Umut','Defne','Ozan','Asya','Eren','Nil','Kaan','İdil','Cem','Lale','Doruk','İrem','Barış'];
     for(const name of names)race.gift({id:'demo:'+name.toLowerCase(),name},'demo:'+randomBytes(8).toString('hex'));
   }else if(c.action==='start'){if(!race.start())throw new Error('Lobide en az bir katılımcı gerekli.');}
+  else if(c.action==='track'){if(!race.selectTrack(c.theme))throw new Error('Parkur yalnızca lobide değiştirilebilir.');}
   else if(c.action==='pause')race.paused=!race.paused;
   else if(c.action==='auto')race.auto=!race.auto;
   else if(c.action==='next'){if(!race.next())throw new Error('Önce yarışın bitmesi gerekiyor.');}

@@ -30,17 +30,17 @@ Adres: http://127.0.0.1:8787 — yayın: http://127.0.0.1:8787/?broadcast=1
 - Kapasite 32. Fazlası kaybolmaz, sıralı sonraki turlara alınır.
 - Geri sayım başladıktan sonraki yeni katılımcılar sonraki yarışa kaydedilir.
 - Yarış start dizilişi kullanıcı kimliği + tur numarasıyla karıştırılır; hediye tutarından bağımsızdır.
-- Yarış en fazla 180 saniye; ilk finişten sonra diğerlerine 45 saniye tanınır. Süre dolunca bitiremeyenler **DNF** olarak kaydedilir.
+- İlk 10 bilye finişe ulaşınca yarış biter. 10’dan az katılımcıda herkesin bitirmesi beklenir. Parkurlar yaklaşık 2 dakika hedefiyle ayarlanır; çarpışmalar nedeniyle süre değişir. Olağan dışı sıkışmalara karşı 240 saniyelik üst sınır vardır. Bitiremeyenlere derece verilmez, **DNF** yazılır.
 - Sonuç 15 saniye gösterilir. Otomatik mod açıksa sıradaki tur açılır.
 - Aktif katılımcının yarış sırasında bitirmiş olması ona ikinci kayıt hakkı vermez; tur sonuçları kapanana kadar mevcut bilyesi korunur.
 - İlk hediye sonraki tura kayıt, devam eden hediyeler teşekkür sayılır. Sınırsız gelecek yarış bileti satılmaz.
 
 ## Oyun ve yayın
 
-- Three.js / WebGL ile gerçek 3D sahne, 580 birimlik kavisli pist, banket, daralan koridor, çift koridor, dönen kanatlar ve tampon engeller.
-- Eşit yarıçap ve fizik parametreleri. Sunucuda 120 Hz sabit adım; eğim ivmesi, yanal hareket, momentum alışverişi, restitüsyon, duvar ve hareketli engel teması.
-- Fizik pist yüzeyine bağlı iki koordinatla hesaplanır; serbest uçuşlu genel amaçlı 3D rigid-body motoru değildir. 3D görünüm ve yuvarlanma bu konumdan üretilir.
-- Sıkışma 9 saniyeyi aşarsa son kontrol noktasına geri alma; olay akışında açıklanır.
+- Three.js / WebGL ile 3D sahne. Neon Arena, Doğa Yarışı, Buz Vadisi ve Lav Fabrikası: farklı uzunluk ve viraj yarıçapları; her birinde iki gerçek 180° U dönüşü, 22 sabit ve 4 hareketli engel. Doğada kayalar, dönen kütükler ve ağaçlar; neonda ışıklı küreler ve kanatlar.
+- Her aktif oyuncu farklı renk alır; tüm bilyelerin yarıçapı, kütlesi ve fizik parametreleri eşittir. Parlak cilalı mermer malzeme, geniş ışık yansımaları ve çok hafif doğal yüzey değişimi; beyaz kuşak kaldırıldı.
+- cannon-es 3D katı cisim motoru sunucuda 120 Hz çalışır: yerçekimi, sürtünme, açısal hız, yuvarlanma, sekme ve temas impulsları. Görünen zemin ve duvarlarla aynı üçgenler fizik motoruna verilir. Küre/engel ve küre/küre teması yalnız fiziksel kesişimde oluşur. Bilyeye ileri yönde yapay hız veya merkeze yönlendirme uygulanmaz. Kamera konum ve quaternion kayıtlarını kullanır. Bu sayısal bir simülasyondur; gerçek malzemeye ait laboratuvar ölçümü değildir.
+- Bilye parkurdan düşerse veya 20 saniye ilerleyemezse 3 metre geride güvenli kenara alınır; olay akışında açıkça gösterilir. Bu kurtarma oyun kuralıdır, fizik kuvveti değildir.
 - İsim etiketleri lobide ve yarışta bilyelerin üzerinde, kameraya dönük görünür. Kadraj dışındaki veya etiket alanına sığmayan bilyeler ana sıralama / !bilyem üzerinden takip edilir.
 - Geniş, lider yakın ve yan kamera; otomatik reji. Lider değişimi kısa süre doğrulanır, çekimlerin peş peşe tetiklenmesi sınırlandırılır.
 - Son 10 saniyelik konum kayıtlarından lider geçiş tekrarı. Tekrar sırasında ana yarış devam eder; köşede canlı görüntü kalır. Finiş tekrarı keser. Tekrar fizik simülasyonunu yeniden çalıştırmaz.
@@ -48,7 +48,7 @@ Adres: http://127.0.0.1:8787 — yayın: http://127.0.0.1:8787/?broadcast=1
 - Özgün, kodla sentezlenen synth müzik ve efektler. Ses varsayılan kapalı; tarayıcıda kullanıcı etkileşimi gerekir.
 - Alt %20 boş yayın alanı.
 - !bilyem: mevcut sıra ve uygun anda kısa takip; kritik mücadele önceliklidir.
-- !neon / !buz / !lav: kişi başına değiştirilebilir tek oy. Sonraki turda renk/ışık teması değişir. İlk sürümde üç farklı parkur geometrisi değil, aynı parkurun üç teması bulunur.
+- !neon / !doga / !buz / !lav: kişi başına değiştirilebilir tek oy. Sonraki turun parkuru seçilir. Yayın masasında parkur yalnız lobide değiştirilebilir; yarış sırasında kilitlidir.
 
 ## Dayanıklılık
 
@@ -79,3 +79,6 @@ TikTok Oyun Fabrikası'ndaki hediye olay biçimleri ve seri tamamlanma yaklaşı
 TikTok bağlantısı resmî olmayan tiktok-live-connector 2.5.0 üzerinden çalışır. İmza hizmeti veya TikTok değişiklikleri bağlantıyı etkileyebilir. TikTok şifresi, oturum çerezi veya hesaba mesaj yazma işlevi yoktur. Program yalnız 127.0.0.1 üzerinde dinler; kontrol isteklerinde Origin ve rastgele oturum anahtarı doğrulanır.
 
 Program kodu MIT; bağımlılıkların kendi lisansları ayrıca geçerlidir. Windows paketinde bağımlılık lisansları, Node lisansı ve ilgili TikTok bağımlılıklarının kaynak arşivleri bulunur. TikTok tarafından onaylanmış bir ürün değildir.
+
+### 0.2 sürümüne geçiş
+Eski 0.1 kaydındaki devam eden yarış yeni fizik dünyasına taşınamaz: aynı katılımcılar korunarak lobiye alınır. Yeni sürüm kendi konum, doğrusal/açısal hız ve dönüş kayıtlarını saklar; yeniden açılışta temas çözücüsünün önbelleği yeniden kurulur, uzun vadede küçük sayısal farklar oluşabilir.

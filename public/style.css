@@ -5,3 +5,5 @@ body.broadcast main{padding:0;display:block;max-width:none}body.broadcast #desk{
 @media(max-width:850px){main{padding:16px;flex-direction:column;align-items:center;gap:20px}#stage{position:relative;top:0;width:min(100%,480px);max-height:none}#desk{width:min(100%,480px)}}
 
 #stage{align-self:flex-start}#labelLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.name-label{font-size:clamp(8px,2.15cqw,23px)}
+
+#podiumRows{max-height:43vh;overflow:auto}.podium-row{padding:6px 10px!important;min-height:0!important}.podium-row b{font-size:20px!important}.podium-row span{font-size:16px!important}

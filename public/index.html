@@ -26,6 +26,7 @@
     <section class="card"><div class="card-title"><h3>Yarış kontrolü</h3><span id="fps">— FPS</span></div>
       <div class="buttons"><button id="start" class="primary">Yarışı başlat</button><button id="pause">Duraklat</button></div>
       <div class="buttons"><button id="auto">Otomatik: açık</button><button id="next">Sonraki tur</button></div>
+      <div class="form-row"><label for="trackSelect">Parkur</label><select id="trackSelect"><option value="neon">Neon Arena</option><option value="nature">Doğa Yarışı</option><option value="ice">Buz Vadisi</option><option value="lava">Lav Fabrikası</option></select></div>
       <div class="form-row"><label for="camera">Kamera</label><select id="camera"><option value="auto">Otomatik reji</option><option value="wide">Geniş takip</option><option value="close">Lider yakın çekim</option><option value="side">Yan takip</option></select></div>
       <div class="form-row"><label for="quality">Görüntü</label><select id="quality"><option value="high">Yüksek</option><option value="low">Performans</option></select></div>
       <div class="form-row"><label for="sound">Özgün synth ve efektler</label><input type="checkbox" id="sound"></div>
@@ -45,9 +46,9 @@
       <a class="button full" href="/?broadcast=1" target="_blank" rel="noopener">Temiz yayın ekranını aç ↗</a>
       <p>LIVE Studio / OBS için 1080 × 1920. Alt %20, TikTok yorumları için ayrıldı. Yayın ekranında sesi ayrıca açabilirsin: bağlantıya <code>&amp;sound=1</code> ekle; tarayıcı otomatik sese izin vermelidir.</p>
     </section>
-    <section class="card"><h3>İzleyici komutları</h3><p><b>!bilyem</b> → sıra bilgisi ve uygun anda yakın çekim.<br><b>!neon · !buz · !lav</b> → sonraki parkur temasını seç.</p><p id="votes">Henüz oy yok.</p></section>
+    <section class="card"><h3>İzleyici komutları</h3><p><b>!bilyem</b> → sıra bilgisi ve uygun anda yakın çekim.<br><b>!neon · !doga · !buz · !lav</b> → sonraki parkuru seç.</p><p id="votes">Henüz oy yok.</p></section>
     <section class="card"><div class="card-title"><h3>Olay akışı</h3><a href="/results.csv">Sonuçları indir ↓</a></div><ol id="log"></ol></section>
-    <p class="footer">Bilye Arenası 0.1 · Fizik sunucuda, reji ekranda.<br>Ek hediyeler hız veya ikinci bilye vermez.</p>
+    <p class="footer">Bilye Arenası 0.2 · Fizik sunucuda, reji ekranda.<br>Ek hediyeler hız veya ikinci bilye vermez.</p>
   </aside>
 </main><div id="toast" role="status" hidden></div>
 <script type="module" src="/app.js"></script>
