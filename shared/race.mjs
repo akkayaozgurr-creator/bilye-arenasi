@@ -16,7 +16,7 @@ export class Race {
     }
     this.seenSet = new Set(this.seen);
     this.physics=null;
-    if(saved?.version===1 && this.phase==='race' && this.active.some(p=>!p.pos)){this.phase='lobby';this.remaining=40;this.time=0;this.placeLobby();}
+    if(saved?.version===1 && this.phase==='race' && this.active.some(p=>!p.pos)){this.phase='lobby';this.remaining=40;this.time=0;for(const p of this.active){p.finish=null;p.vs=0;p.vl=0;delete p.pos;delete p.velocity;delete p.spin;delete p.rotation;}this.placeLobby();}
     this.assignColors();
   }
   emit(type, data = {}) {
