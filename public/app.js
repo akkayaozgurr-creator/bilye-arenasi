@@ -96,9 +96,9 @@ function ensureMarbles(players){
     scene.remove(group);group.children.forEach(c=>{if(c.material)c.material.dispose();});meshes.delete(id);labels.get(id)?.remove();labels.delete(id);
   }
   for(const p of players)if(!meshes.has(p.id)){
-    const color=new THREE.Color().setHSL(p.color/360,.92,.35);
+    const color=new THREE.Color().setHSL(p.color/360,.94,.43,THREE.SRGBColorSpace);
     const group=new THREE.Group();
-    const ball=new THREE.Mesh(sphereGeo,new THREE.MeshPhysicalMaterial({color,map:marbleTexture,metalness:0,roughness:.16,ior:1.54,clearcoat:1,clearcoatRoughness:.09,envMapIntensity:.5}));
+    const ball=new THREE.Mesh(sphereGeo,new THREE.MeshPhysicalMaterial({color,map:marbleTexture,metalness:0,roughness:.16,ior:1.54,clearcoat:1,clearcoatRoughness:.09,envMapIntensity:.3}));
     ball.castShadow=true;ball.receiveShadow=true;group.add(ball);
     scene.add(group);meshes.set(p.id,group);
     const label=document.createElement('div');label.className='name-label';label.style.setProperty('--label-color','hsl('+p.color+' 80% 65%)');$('labels').append(label);labels.set(p.id,label);
@@ -109,7 +109,7 @@ function updateMarbles(snap){
     const m=meshes.get(p.id);if(!m)continue;
     if(p.pos)m.position.set(p.pos.x,p.pos.y,p.pos.z);else m.position.copy(v(p.s,p.l,RADIUS));
     if(p.rotation)m.quaternion.fromArray(p.rotation);
-    m.children[0].material.color.setHSL(p.color/360,.92,.35);
+    m.children[0].material.color.setHSL(p.color/360,.94,.43,THREE.SRGBColorSpace);
   }
   for(const {group,o}of spinnerMeshes)group.rotation.y=snap.time*o.speed;
   if(startGate)startGate.visible=snap.phase==='lobby'||snap.phase==='countdown';
