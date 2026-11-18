@@ -26,7 +26,6 @@ try{
     },n);
     await page.waitForFunction(count=>window.__arena.marbleCount===count,n);
     await page.waitForTimeout(900);await page.locator('#stage').screenshot({path:'test-results/lobby-'+n+'.png'});
-    if(n===32)console.log('ARENA_PREVIEW_LOBBY='+(await page.locator('#stage').screenshot({type:'jpeg',quality:65})).toString('base64'));
   }
   for(const theme of ['nature','ice','lava','neon']){
     await page.selectOption('#trackSelect',theme);await page.waitForFunction(key=>window.__arena.state.theme===key,theme);
@@ -51,13 +50,12 @@ try{
   await page.waitForTimeout(700);
   assert.ok(await page.evaluate(()=>window.__arena.state.time)>replayTime,'live simulation continues during replay');
   await page.locator('#stage').screenshot({path:'test-results/replay.png'});
-  console.log('ARENA_PREVIEW_REPLAY='+(await page.locator('#stage').screenshot({type:'jpeg',quality:65})).toString('base64'));
   await page.waitForFunction(()=>!window.__arena.replay);
   await page.locator('#stage').screenshot({path:'test-results/race.png'});
-  console.log('ARENA_PREVIEW_RACE='+(await page.locator('#stage').screenshot({type:'jpeg',quality:65})).toString('base64'));
   await page.click('#pause');await page.waitForFunction(()=>window.__arena.state.paused);
   const t=await page.evaluate(()=>window.__arena.state.time);await page.waitForTimeout(400);
-  assert.equal(await page.evaluate(()=>window.__arena.state.time),t);await page.click('#pause');
+  assert.equal(await page.evaluate(()=>window.__arena.state.time),t);
+  // Keep this round paused while another WebGL window starts on software renderers.
   await page.reload();await page.waitForFunction(()=>window.__arena?.state?.phase==='race');
   assert.equal(await page.evaluate(()=>window.__arena.state.active.length),32);
   const out=await browser.newPage({viewport:{width:1080,height:1920}});
@@ -66,6 +64,7 @@ try{
   assert.equal(await out.locator('#desk').isVisible(),false);
   await out.screenshot({path:'test-results/broadcast-1080x1920.png'});
   writeFileSync('test-results/validation.json',JSON.stringify({errors,marbles:32,viewport:[1080,1920],fps:await out.locator('#fps').textContent(),note:'Software-rendered CI FPS is not desktop hardware performance.'},null,2));
+  await page.click('#pause');await out.waitForFunction(time=>window.__arena.state.time>time,t);
   assert.deepEqual(errors,[]);
 }finally{
   await browser?.close();child.kill();await once(child,'exit');rmSync(dir,{recursive:true,force:true});
