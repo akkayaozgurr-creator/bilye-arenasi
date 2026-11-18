@@ -1,8 +1,11 @@
-import {hash,clean,THEMES,trackLength} from './track.mjs';
+import {randomBytes} from 'node:crypto';
+import {randomStream,clean,THEMES,trackLength} from './track.mjs';
 import {Physics} from './physics.mjs';
 
 export class Race {
   constructor(saved = null) {
+    this.seed = randomBytes(4).readUInt32LE();
+    if(saved?.version===1 && saved.seed===undefined && saved.phase==='race')this.seed=null;
     this.round = 1; this.phase = 'lobby'; this.remaining = 40; this.time = 0;
     this.active = []; this.queue = []; this.results = []; this.history = [];
     this.theme = 'neon'; this.votes = {}; this.voteUsers = {}; this.seen = [];
@@ -10,7 +13,7 @@ export class Race {
     this.events = []; this.seq = 0; this.paused = false; this.auto = true;
     this.likes = 0; this.capacity = 32; this.maxRace = 240; this.nextOrder = 0;
     if (saved && saved.version === 1) {
-      for (const k of ['round','phase','remaining','time','active','queue','results','history','theme','votes','voteUsers','seen','leader','candidate','candidateTime','lastLead','seq','paused','auto','likes','nextOrder']) {
+      for (const k of ['seed','round','phase','remaining','time','active','queue','results','history','theme','votes','voteUsers','seen','leader','candidate','candidateTime','lastLead','seq','paused','auto','likes','nextOrder']) {
         if (saved[k] !== undefined) this[k] = saved[k];
       }
     }
@@ -25,7 +28,7 @@ export class Race {
   }
   save() {
     const data = { version: 1 };
-    for (const k of ['round','phase','remaining','time','active','queue','results','history','theme','votes','voteUsers','seen','leader','candidate','candidateTime','lastLead','seq','paused','auto','likes','nextOrder']) data[k] = this[k];
+    for (const k of ['seed','round','phase','remaining','time','active','queue','results','history','theme','votes','voteUsers','seen','leader','candidate','candidateTime','lastLead','seq','paused','auto','likes','nextOrder']) data[k] = this[k];
     return data;
   }
   gift(user, eventId) {
@@ -74,11 +77,20 @@ export class Race {
     this.phase = 'countdown'; this.remaining = 5; this.emit('countdown'); return true;
   }
   begin() {
-    // A round seed randomizes the grid independently of gift value and arrival time.
-    this.active.sort((a,b) => hash(a.id + ':' + this.round) - hash(b.id + ':' + this.round));
-    this.placeLobby();
-    this.active.forEach((p, i) => { p.vs = 0; p.vl = 0; p.startRank = i + 1; p.best = p.s; p.checkpoint = 0; });
-    this.physics=new Physics(this.active,this.theme);
+    const rng=randomStream(this.seed,'grid');
+    const slots=Array.from({length:this.capacity},(_,i)=>i);
+    for(let i=slots.length-1;i>0;i--){
+      const j=Math.floor(rng()*(i+1));
+      [slots[i],slots[j]]=[slots[j],slots[i]];
+    }
+    this.active.forEach((p,i)=>{
+      const slot=slots[i];
+      p.s=10-Math.floor(slot/8)*1.15+(rng()-.5)*.22;
+      p.l=(slot%8-3.5)*1.25+(rng()-.5)*.24;
+      p.vs=0; p.vl=0; p.best=p.s; p.checkpoint=0;
+    });
+    this.rank().forEach((p,i)=>{p.startRank=i+1;});
+    this.physics=new Physics(this.active,this.theme,0,this.seed);
     this.phase = 'race'; this.time = 0; this.leader = null; this.lastLead = -20; this.emit('start');
   }
   rank() {
@@ -108,7 +120,7 @@ export class Race {
     if (this.phase === 'countdown') { this.remaining -= dt; if (this.remaining <= 0) this.begin(); return; }
     if (this.phase === 'results') { if (this.auto) { this.remaining -= dt; if (this.remaining <= 0) this.next(); } return; }
     this.time += dt;
-    if(!this.physics)this.physics=new Physics(this.active,this.theme,this.time-dt);
+    if(!this.physics)this.physics=new Physics(this.active,this.theme,this.time-dt,this.seed);
     this.physics.step(dt,this.active,this.time,(type,data)=>this.emit(type,data));
     const first = this.rank()[0];
     if (first) {
@@ -134,13 +146,13 @@ export class Race {
   }
   next() {
     if (this.phase !== 'results') return false;
-    this.physics=null; this.round++; this.active = this.queue.splice(0,this.capacity); this.results = [];
+    this.seed=randomBytes(4).readUInt32LE(); this.physics=null; this.round++; this.active = this.queue.splice(0,this.capacity); this.results = [];
     this.theme = Object.keys(THEMES).sort((a,b)=>(this.votes[b]||0)-(this.votes[a]||0))[0];
     this.votes = {}; this.voteUsers = {}; this.time = 0; this.leader = null; this.candidate = null;
     this.phase = 'lobby'; this.remaining = 40; this.placeLobby(); this.emit('lobby'); return true;
   }
   snapshot() {
-    return { round:this.round, phase:this.phase, remaining:this.remaining, time:this.time, theme:this.theme,
+    return { seed:this.seed, round:this.round, phase:this.phase, remaining:this.remaining, time:this.time, theme:this.theme,
       active:this.active, queue:this.queue.map(p=>({id:p.id,name:p.name,color:p.color})), results:this.results,
       length:trackLength(this.theme), targetFinishers:Math.min(10,this.active.length), maxRace:this.maxRace, events:this.events, votes:this.votes, leader:this.leader, paused:this.paused, auto:this.auto, likes:this.likes };
   }

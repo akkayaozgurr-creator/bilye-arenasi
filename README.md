@@ -29,7 +29,7 @@ Adres: http://127.0.0.1:8787 — yayın: http://127.0.0.1:8787/?broadcast=1
 - Lobi 40 saniye; geri sayım 5 saniye. En az bir katılımcı olmadan başlamaz.
 - Kapasite 32. Fazlası kaybolmaz, sıralı sonraki turlara alınır.
 - Geri sayım başladıktan sonraki yeni katılımcılar sonraki yarışa kaydedilir.
-- Yarış start dizilişi kullanıcı kimliği + tur numarasıyla karıştırılır; hediye tutarından bağımsızdır.
+- Her lobide sunucu yeni bir rastgele sayı üretir. Parkur ve başlangıç cepleri bu sayıyla oluşturulur ve oturumla birlikte saklanır. Aynı kadro tekrar yarıştığında yeni koşullarla başlar.
 - İlk 10 bilye finişe ulaşınca yarış biter. 10’dan az katılımcıda herkesin bitirmesi beklenir. Parkurlar yaklaşık 2 dakika hedefiyle ayarlanır; çarpışmalar nedeniyle süre değişir. Olağan dışı sıkışmalara karşı 240 saniyelik üst sınır vardır. Bitiremeyenlere derece verilmez, **DNF** yazılır.
 - Sonuç 15 saniye gösterilir. Otomatik mod açıksa sıradaki tur açılır.
 - Aktif katılımcının yarış sırasında bitirmiş olması ona ikinci kayıt hakkı vermez; tur sonuçları kapanana kadar mevcut bilyesi korunur.
@@ -37,12 +37,12 @@ Adres: http://127.0.0.1:8787 — yayın: http://127.0.0.1:8787/?broadcast=1
 
 ## Oyun ve yayın
 
-- Three.js / WebGL ile 3D sahne. Neon Arena, Doğa Yarışı, Buz Vadisi ve Lav Fabrikası: farklı uzunluk ve viraj yarıçapları; her birinde iki gerçek 180° U dönüşü, 22 sabit ve 4 hareketli engel. Doğada kayalar, dönen kütükler ve ağaçlar; neonda ışıklı küreler ve kanatlar.
+- Three.js / WebGL ile 3D sahne. Neon Arena, Doğa Yarışı, Buz Vadisi ve Lav Fabrikası: farklı uzunluk ve viraj yarıçapları; her birinde iki gerçek 180° U dönüşü, temaya göre 40–46 sabit ve hareketli engel, ayrıca sekiz dar hız bandı. Doğada kayalar ve kütükler, neonda ışıklı tamponlar ve kanatlar, buzda kristaller ve çapraz pervaneler, lavda bazalt sütunlar ve döner çekiçler vardır.
 - Her aktif oyuncu farklı renk alır; tüm bilyelerin yarıçapı, kütlesi ve fizik parametreleri eşittir. Parlak cilalı mermer malzeme, geniş ışık yansımaları ve çok hafif doğal yüzey değişimi; beyaz kuşak kaldırıldı.
-- cannon-es 3D katı cisim motoru sunucuda 120 Hz çalışır: yerçekimi, sürtünme, açısal hız, yuvarlanma, sekme ve temas impulsları. Görünen zemin ve duvarlarla aynı üçgenler fizik motoruna verilir. Küre/engel ve küre/küre teması yalnız fiziksel kesişimde oluşur. Bilyeye ileri yönde yapay hız veya merkeze yönlendirme uygulanmaz. Kamera konum ve quaternion kayıtlarını kullanır. Bu sayısal bir simülasyondur; gerçek malzemeye ait laboratuvar ölçümü değildir.
+- cannon-es 3D katı cisim motoru sunucuda 120 Hz çalışır: yerçekimi, sürtünme, açısal hız, yuvarlanma, sekme ve temas impulsları. Görünen zemin ve duvarlarla aynı üçgenler fizik motoruna verilir. Küre/engel ve küre/küre teması yalnız fiziksel kesişimde oluşur. Hız bandı yalnız üzerinde zemine temas eden bilyeye temas noktasından bir kez ileri itki verir. Bitiş zamanı çizgide kaydedilir, bilye çıkış koridorunda yuvarlanmaya devam eder. Kamera konum ve quaternion kayıtlarını kullanır. Bu sayısal bir simülasyondur; gerçek malzemeye ait laboratuvar ölçümü değildir.
 - Işınlanma veya otomatik kurtarma yoktur. Düşen bilye DNF olur; sıkışan bilye temas kuvvetleriyle kurtulmayı bekler. Olağan dışı kilitlenmede 240 saniyelik yarış üst sınırı uygulanır.
 - İsim etiketleri lobide ve yarışta bilyelerin üzerinde, kameraya dönük görünür. Kadraj dışındaki veya etiket alanına sığmayan bilyeler ana sıralama / !bilyem üzerinden takip edilir.
-- Geniş, lider yakın ve yan kamera; otomatik reji. Lider değişimi kısa süre doğrulanır, çekimlerin peş peşe tetiklenmesi sınırlandırılır.
+- Yayın masasında lider geçişi yakın çekimi ve ağır çekim tekrar ayrı ayrı açılıp kapanır. Ayarlar açık yayın pencerelerine anında iletilir ve yeniden başlatmada korunur. Lider değişimi kısa süre doğrulanır, çekimlerin peş peşe tetiklenmesi sınırlandırılır.
 - Son 10 saniyelik konum kayıtlarından lider geçiş tekrarı. Tekrar sırasında ana yarış devam eder; köşede canlı görüntü kalır. Finiş tekrarı keser. Tekrar fizik simülasyonunu yeniden çalıştırmaz.
 - Podyum, turun en fazla sıra kazanan bitireni ve CSV sonuç dışa aktarma.
 - Özgün, kodla sentezlenen synth müzik ve efektler. Ses varsayılan kapalı; tarayıcıda kullanıcı etkileşimi gerekir.

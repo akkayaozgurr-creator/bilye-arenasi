@@ -44,7 +44,7 @@ test('saved admission dedup and exact race state survive restart',()=>{
   for(let i=0;i<r.active.length;i++){assert.ok(Math.abs(copy.active[i].s-r.active[i].s)<.05);assert.ok(Math.abs(copy.active[i].l-r.active[i].l)<.05);}
 });
 test('extra gifts do not change physical state or grid',()=>{
-  const a=new Race(),b=new Race();
+  const a=new Race(),b=new Race();b.seed=a.seed;
   for(let i=0;i<9;i++){a.gift(user('u'+i),'a'+i);b.gift(user('u'+i),'a'+i);}
   for(let i=0;i<100;i++)a.gift(user('u3'),'bonus'+i);
   a.start();a.begin();b.start();b.begin();
@@ -53,7 +53,7 @@ test('extra gifts do not change physical state or grid',()=>{
 });
 test('3D sphere collisions exchange momentum; a separated lane passes untouched',()=>{
  const r=new Race();for(const id of ['a','b','c'])r.gift(user(id),id);r.begin();
- const [a,b,c]=r.active;for(const [p,l,v]of [[a,-.4,2],[b,.4,-2],[c,4,0]]){const body=r.physics.bodies.get(p.id),pos=world(25,l,.4);body.position.set(pos.x,pos.y,pos.z);body.velocity.set(v,0,0);p.s=25;p.l=l;}
+ const [a,b,c]=r.active;for(const [p,l,v]of [[a,-.4,2],[b,.4,-2],[c,4,0]]){const body=r.physics.bodies.get(p.id),pos=world(25,l,.4,r.theme,r.seed);body.position.set(pos.x,pos.y,pos.z);body.velocity.set(v,0,0);p.s=25;p.l=l;}
  for(let i=0;i<10;i++)r.step(1/120);
  assert.ok(a.velocity[0]<0);assert.ok(b.velocity[0]>0);assert.ok(Math.abs(c.velocity[0])<.15);
 });
@@ -84,7 +84,7 @@ test('new round promotes pending participants exactly once and applies vote',()=
   assert.equal(r.gift(user(),'3').status,'joined');assert.equal(r.active.length,2);
 });
 for(const n of [1,3,9,32])test(n+' marbles finish or time out with finite physics and valid results',()=>{
-  const r=new Race();for(let i=0;i<n;i++)r.gift(user('test'+i),'g'+i);r.start();
+  const r=new Race();r.seed=425;for(let i=0;i<n;i++)r.gift(user('test'+i),'g'+i);r.start();
   let steps=0;while(r.phase!=='results'&&steps++<30000)r.step(1/120);
   assert.equal(r.phase,'results');assert.equal(r.results.length,n);
   assert.ok(r.results.some(p=>p.finish!==null));
@@ -97,4 +97,32 @@ test('legacy race upgrade retains all participants and resets old finishes',()=>
 
 test('fallen marbles retire without teleporting or receiving a speed boost',()=>{
  const r=new Race();r.gift(user(),'1');r.begin();const p=r.active[0],b=r.physics.bodies.get(p.id);b.position.y=-100;r.step(1/120);assert.equal(p.dnf,true);assert.ok(p.pos.y< -99);assert.equal(p.finish,null);assert.equal(r.physics.bodies.has(p.id),false);
+});
+
+test('restoring a round keeps the course and grid, starting a new one changes them',()=>{
+ const r=new Race();
+ for(let i=0;i<32;i++)r.gift(user('p'+i),'g'+i);
+ r.seed=721;const copy=new Race(JSON.parse(JSON.stringify(r.save())));
+ r.begin();copy.begin();assert.deepEqual(copy.active,r.active);
+ const other=new Race();other.seed=952;
+ for(let i=0;i<32;i++)other.gift(user('p'+i),'g'+i);other.begin();
+ assert.notDeepEqual(other.active.map(p=>[p.s,p.l]),r.active.map(p=>[p.s,p.l]));
+ const roundSeed=r.seed;r.end();r.next();assert.notEqual(r.seed,roundSeed);
+});
+test('a grounded marble receives a pad impulse once; adjacent and airborne marbles miss',async()=>{
+ const {obstacles}=await import('../shared/track.mjs');
+ const seed=721,pad=obstacles('neon',seed).pads[0];
+ const players=[0,1,2].map(i=>({id:'p'+i,s:pad.s,l:i===1?pad.l+(pad.l>0?-2.5:2.5):pad.l,finish:null,best:pad.s,stuck:0}));
+ const physics=new Physics(players,'neon',0,seed);
+ physics.bodies.get('p2').position.y+=2;
+ for(let i=0;i<30;i++)physics.step(1/120,players,i/120,()=>{});
+ assert.deepEqual(players[0].usedPads,[pad.id]);assert.equal(players[1].usedPads,undefined);assert.equal(players[2].usedPads,undefined);
+});
+test('a finisher rolls beyond the timing line while the recorded finish time stays fixed',()=>{
+ const p={id:'p',s:trackLength()-.08,l:2,finish:null,best:0,stuck:0};
+ const physics=new Physics([p],'neon',0,111);physics.bodies.get('p').velocity.z=-5;
+ for(let i=1;i<=20;i++)physics.step(1/120,[p],i/120,()=>{});
+ const finish=p.finish;assert.ok(finish>0);
+ for(let i=21;i<=80;i++)physics.step(1/120,[p],i/120,()=>{});
+ assert.ok(p.s>trackLength()+1);assert.equal(p.finish,finish);
 });

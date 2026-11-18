@@ -12,7 +12,7 @@ let browser;
 try{
   let ready=false;for(let i=0;i<100;i++){try{if((await fetch(base+'/config')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
   assert.ok(ready);
-  browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+  browser=await chromium.launch({executablePath:process.env.ARENA_TEST_CHROMIUM,headless:true,args:['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
   const page=await browser.newPage({viewport:{width:1440,height:1100}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base);await page.waitForFunction(()=>window.__arena?.state);
@@ -33,6 +33,13 @@ try{
     await page.waitForTimeout(650);await page.locator('#stage').screenshot({path:'test-results/'+theme+'-lobby.png'});
   }
   assert.equal(await page.evaluate(()=>new Set(window.__arena.state.active.map(p=>p.color)).size),32);
+  const monitor=await browser.newPage();
+  await monitor.goto(base+'/?broadcast=1');
+  for(const [id,key] of [['closePass','close'],['replayPass','replay']]){
+    await page.uncheck('#'+id);await monitor.waitForFunction(k=>window.__arena?.state?.director[k]===false,key);
+    await page.check('#'+id);await monitor.waitForFunction(k=>window.__arena?.state?.director[k]===true,key);
+  }
+  await monitor.close();
   await page.fill('#demoName','Özgür ŞİĞ');await page.click('#gift');await page.waitForTimeout(150);
   assert.equal(await page.evaluate(()=>window.__arena.state.active.length),32);
   await page.fill('#demoName','<img src=x onerror=alert(1)>');await page.click('#gift');
