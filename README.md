@@ -30,7 +30,7 @@ Adres: http://127.0.0.1:8787 — yayın: http://127.0.0.1:8787/?broadcast=1
 - Kapasite 32. Fazlası kaybolmaz, sıralı sonraki turlara alınır.
 - Geri sayım başladıktan sonraki yeni katılımcılar sonraki yarışa kaydedilir.
 - Her lobide sunucu yeni bir rastgele sayı üretir. Parkur ve başlangıç cepleri bu sayıyla oluşturulur ve oturumla birlikte saklanır. Aynı kadro tekrar yarıştığında yeni koşullarla başlar.
-- İlk 10 bilye finişe ulaşınca yarış biter. 10’dan az katılımcıda herkesin bitirmesi beklenir. Parkurlar yaklaşık 2 dakika hedefiyle ayarlanır; çarpışmalar nedeniyle süre değişir. Olağan dışı sıkışmalara karşı 240 saniyelik üst sınır vardır. Bitiremeyenlere derece verilmez, **DNF** yazılır.
+- İlk 10 bilye finişe ulaşınca yarış biter. 10’dan az katılımcıda herkesin sonucu beklenir. Pistte kimse kalmazsa tur eldeki finiş dereceleriyle hemen kapanır. Parkurlar yaklaşık 2 dakika hedefiyle ayarlanır; çarpışmalar nedeniyle süre değişir. Olağan dışı sıkışmalara karşı 240 saniyelik üst sınır vardır. Bitiremeyenlere derece verilmez, **DNF** yazılır.
 - Sonuç 15 saniye gösterilir. Otomatik mod açıksa sıradaki tur açılır.
 - Aktif katılımcının yarış sırasında bitirmiş olması ona ikinci kayıt hakkı vermez; tur sonuçları kapanana kadar mevcut bilyesi korunur.
 - İlk hediye sonraki tura kayıt, devam eden hediyeler teşekkür sayılır. Sınırsız gelecek yarış bileti satılmaz.

@@ -136,7 +136,9 @@ export class Race {
         }
       } else { this.candidate = null; this.candidateTime = 0; }
     }
-    if(this.active.filter(p=>p.finish!==null).length>=Math.min(10,this.active.length) || this.time>=this.maxRace)this.end();
+    const finished=this.active.filter(p=>p.finish!==null).length;
+    const everyoneResolved=this.active.every(p=>p.finish!==null||p.dnf);
+    if(finished>=Math.min(10,this.active.length)||everyoneResolved||this.time>=this.maxRace)this.end();
   }
   end() {
     this.results = this.rank().map((p,i) => ({ id:p.id, name:p.name, color:p.color, place:p.finish===null?null:i+1, finish:p.finish, gain:p.startRank-i-1 }));

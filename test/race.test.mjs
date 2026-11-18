@@ -87,7 +87,8 @@ for(const n of [1,3,9,32])test(n+' marbles finish or time out with finite physic
   const r=new Race();r.seed=425;for(let i=0;i<n;i++)r.gift(user('test'+i),'g'+i);r.start();
   let steps=0;while(r.phase!=='results'&&steps++<30000)r.step(1/120);
   assert.equal(r.phase,'results');assert.equal(r.results.length,n);
-  assert.ok(r.results.some(p=>p.finish!==null));
+  assert.ok(r.results.some(p=>p.finish!==null)||r.active.every(p=>p.dnf));
+  if(n===32)assert.equal(r.results.filter(p=>p.finish!==null).length,10);
   assert.equal(new Set(r.results.map(p=>p.id)).size,n);
   for(const p of r.active)for(const k of ['s','l','vs','vl'])assert.ok(Number.isFinite(p[k]));
   const finishers=r.results.filter(p=>p.finish!==null);for(let i=1;i<finishers.length;i++)assert.ok(finishers[i].finish>=finishers[i-1].finish);
@@ -96,7 +97,7 @@ for(const n of [1,3,9,32])test(n+' marbles finish or time out with finite physic
 test('legacy race upgrade retains all participants and resets old finishes',()=>{const r=new Race();r.gift(user(),'1');const save=r.save();save.phase='race';save.active[0].finish=10;const restored=new Race(save);assert.equal(restored.phase,'lobby');assert.equal(restored.active.length,1);assert.equal(restored.active[0].finish,null);});
 
 test('fallen marbles retire without teleporting or receiving a speed boost',()=>{
- const r=new Race();r.gift(user(),'1');r.begin();const p=r.active[0],b=r.physics.bodies.get(p.id);b.position.y=-100;r.step(1/120);assert.equal(p.dnf,true);assert.ok(p.pos.y< -99);assert.equal(p.finish,null);assert.equal(r.physics.bodies.has(p.id),false);
+ const r=new Race();r.gift(user(),'1');r.begin();const p=r.active[0],b=r.physics.bodies.get(p.id);b.position.y=-100;r.step(1/120);assert.equal(p.dnf,true);assert.ok(p.pos.y< -99);assert.equal(p.finish,null);assert.equal(r.physics.bodies.has(p.id),false);assert.equal(r.phase,'results');assert.equal(r.results[0].place,null);
 });
 
 test('restoring a round keeps the course and grid, starting a new one changes them',()=>{
