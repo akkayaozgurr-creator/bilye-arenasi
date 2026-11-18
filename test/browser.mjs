@@ -5,8 +5,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { Race } from '../shared/race.mjs';
 const dir=mkdtempSync(join(tmpdir(),'arena-browser-')),base='http://127.0.0.1:18787';
 mkdirSync('test-results',{recursive:true});
+// Use the normal session restore path with a course that has actual leader changes
+// at about 2.4, 13 and 26 seconds. New games outside this test keep their random seed.
+const fixture=new Race();
+fixture.seed=123;
+writeFileSync(join(dir,'session.json'),JSON.stringify({mode:'demo',race:fixture.save()}));
 const child=spawn(process.execPath,['server.mjs'],{env:{...process.env,BILYE_PORT:'18787',BILYE_DATA_DIR:dir},stdio:'inherit'});
 let browser;
 try{
@@ -19,11 +25,13 @@ try{
   await page.selectOption('#quality','low');
   await page.click('#auto'); // Capture lobby compositions without an automatic countdown.
   for(const n of [1,3,9,32]){
-    await page.click('#reset');await page.waitForFunction(()=>window.__arena.state.active.length===0);
-    await page.evaluate(async(count)=>{
-      const{token}=await(await fetch('/config')).json();
-      await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json','X-Arena-Token':token},body:JSON.stringify({action:'auto'})});
-      for(let i=0;i<count;i++)await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json','X-Arena-Token':token},body:JSON.stringify({action:'demoGift',name:i===0?'Özgür ŞİĞ':'İzleyici '+i})});
+    await page.evaluate(async count=>{
+      const {token}=await(await fetch('/config')).json();
+      for(let i=window.__arena.marbleCount;i<count;i++){
+        const name=i===0?'Özgür ŞİĞ':'İzleyici '+i;
+        const response=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json','X-Arena-Token':token},body:JSON.stringify({action:'demoGift',name})});
+        if(!response.ok)throw new Error('Test participant could not join');
+      }
     },n);
     await page.waitForFunction(count=>window.__arena.marbleCount===count,n);
     await page.waitForTimeout(900);await page.locator('#stage').screenshot({path:'test-results/lobby-'+n+'.png'});
@@ -54,7 +62,7 @@ try{
   await page.waitForFunction(()=>window.__arena.state.queue.length===1);
   assert.equal(await page.locator('#stage img').count(),0);
   await page.click('#start');await page.waitForFunction(()=>window.__arena.state.phase==='race');
-  await page.waitForFunction(()=>window.__arena.replay,null,{timeout:60000});
+  await page.waitForFunction(()=>window.__arena.replay,null,{polling:100,timeout:60000});
   const replayTime=await page.evaluate(()=>window.__arena.state.time);
   await page.waitForTimeout(700);
   assert.ok(await page.evaluate(()=>window.__arena.state.time)>replayTime,'live simulation continues during replay');
