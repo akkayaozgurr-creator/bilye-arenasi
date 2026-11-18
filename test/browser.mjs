@@ -16,6 +16,7 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1100}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base);await page.waitForFunction(()=>window.__arena?.state);
+  await page.selectOption('#quality','low');
   await page.click('#auto'); // Capture lobby compositions without an automatic countdown.
   for(const n of [1,3,9,32]){
     await page.click('#reset');await page.waitForFunction(()=>window.__arena.state.active.length===0);
@@ -33,10 +34,18 @@ try{
   }
   assert.equal(await page.evaluate(()=>new Set(window.__arena.state.active.map(p=>p.color)).size),32);
   const monitor=await browser.newPage();
+  monitor.on('pageerror',e=>{errors.push(e.message);console.error('Broadcast:',e.message);});
   await monitor.goto(base+'/?broadcast=1');
+  await monitor.waitForFunction(()=>window.__arena?.state!=null,null,{polling:100,timeout:60000});
   for(const [id,key] of [['closePass','close'],['replayPass','replay']]){
-    await page.uncheck('#'+id);await monitor.waitForFunction(k=>window.__arena?.state?.director[k]===false,key);
-    await page.check('#'+id);await monitor.waitForFunction(k=>window.__arena?.state?.director[k]===true,key);
+    for(const enabled of [false,true]){
+      await page.bringToFront();
+      const response=page.waitForResponse(res=>res.url()===base+'/control' && res.request().postDataJSON()?.setting===key);
+      await page.setChecked('#'+id,enabled);
+      assert.equal((await response).status(),200);
+      await monitor.bringToFront();
+      await monitor.waitForFunction(([k,v])=>window.__arena?.state?.director[k]===v,[key,enabled],{polling:100,timeout:60000});
+    }
   }
   await monitor.close();
   await page.fill('#demoName','Özgür ŞİĞ');await page.click('#gift');await page.waitForTimeout(150);
@@ -60,11 +69,11 @@ try{
   assert.equal(await page.evaluate(()=>window.__arena.state.active.length),32);
   const out=await browser.newPage({viewport:{width:1080,height:1920}});
   out.on('pageerror',e=>errors.push(e.message));await out.goto(base+'/?broadcast=1');
-  await out.waitForFunction(()=>window.__arena?.marbleCount===32);await out.waitForTimeout(1500);
+  await out.bringToFront();await out.waitForFunction(()=>window.__arena?.marbleCount===32,null,{polling:100,timeout:60000});await out.waitForTimeout(1500);
   assert.equal(await out.locator('#desk').isVisible(),false);
   await out.screenshot({path:'test-results/broadcast-1080x1920.png'});
   writeFileSync('test-results/validation.json',JSON.stringify({errors,marbles:32,viewport:[1080,1920],fps:await out.locator('#fps').textContent(),note:'Software-rendered CI FPS is not desktop hardware performance.'},null,2));
-  await page.click('#pause');await out.waitForFunction(time=>window.__arena.state.time>time,t);
+  await page.bringToFront();await page.click('#pause');await out.bringToFront();await out.waitForFunction(time=>window.__arena.state.time>time,t,{polling:100});
   assert.deepEqual(errors,[]);
 }finally{
   await browser?.close();child.kill();await once(child,'exit');rmSync(dir,{recursive:true,force:true});
