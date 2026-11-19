@@ -20,11 +20,17 @@ if(existsSync(saveFile)){
   catch{ console.error('Kayıt dosyası okunamıyor. Kaybı önlemek için başlatma durduruldu: '+saveFile);process.exit(1); }
 }
 let race=new Race(saved?.race), mode=saved?.mode || 'demo', username=saved?.username || '';
-const director={close:saved?.director?.close??true,replay:saved?.director?.replay??true};
+const director={close:saved?.director?.close??true};
+const scorebooks=new Map(saved?.scorebooks||[]);
+function freshSession(nextMode){
+  scorebooks.set(mode,[...race.wins]);
+  race=new Race();
+  race.wins=new Map(scorebooks.get(nextMode)||[]);race.updateStandings();
+}
 let connection={state:mode==='demo'?'demo':'offline',message:mode==='demo'?'Deneme modu · gerçek hediye kullanılmaz':'Kayıt geri yüklendi. Canlı bağlantıyı yeniden başlat.'};
 let stopLive=null, busy=false, storageError=false;
 function persist(){
-  try{writeFileSync(saveFile+'.tmp',JSON.stringify({mode,username,director,race:race.save()}));renameSync(saveFile+'.tmp',saveFile);storageError=false;}
+  try{writeFileSync(saveFile+'.tmp',JSON.stringify({mode,username,director,scorebooks:[...scorebooks],race:race.save()}));renameSync(saveFile+'.tmp',saveFile);storageError=false;}
   catch{storageError=true;race.paused=true;connection={state:'error',message:'Kayıt yazılamadı. Yarış duraklatıldı; disk alanını kontrol et.'};}
 }
 function snapshot(){return {...race.snapshot(),mode,username,connection,storageError,director};}
@@ -32,9 +38,9 @@ function broadcast(){
   const message=JSON.stringify(snapshot());
   for(const c of wss.clients) if(c.readyState===WebSocket.OPEN && c.bufferedAmount<1000000)c.send(message);
 }
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8'};
+const mime={'.webp':'image/webp','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8'};
 const routes={
-  '/':'public/index.html','/app.js':'public/app.js','/materials.js':'public/materials.js','/style.css':'public/style.css',
+  '/':'public/index.html','/app.js':'public/app.js','/course-art.js':'public/course-art.js','/materials.js':'public/materials.js','/style.css':'public/style.css',
   '/shared/track.mjs':'shared/track.mjs',
   '/vendor/three.module.js':'node_modules/three/build/three.module.js',
   '/vendor/three.core.js':'node_modules/three/build/three.core.js'
@@ -63,7 +69,7 @@ const server=http.createServer(async(req,res)=>{
     res.setHeader('Content-Type','text/csv; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="bilye-sonuclar.csv"');
     res.end('\uFEFF'+rows.map(r=>r.map(quote).join(',')).join('\r\n'));return;
   }
-  const path=routes[url.pathname];
+  const path=/^\/textures\/[a-z]+-(?:color|normal|rough)\.webp$/.test(url.pathname)?'public'+url.pathname:routes[url.pathname];
   if(req.method!=='GET'||!path){res.writeHead(404);res.end('Bulunamadı');return;}
   try{const data=readFileSync(join(root,path));res.setHeader('Content-Type',mime[path.slice(path.lastIndexOf('.'))]||'application/octet-stream');res.end(data);}
   catch{res.writeHead(404);res.end('Dosya bulunamadı; npm install çalıştırın.');}
@@ -85,14 +91,14 @@ async function control(c){
   }else if(c.action==='start'){if(!race.start())throw new Error('Lobide en az bir katılımcı gerekli.');}
   else if(c.action==='track'){if(!race.selectTrack(c.theme))throw new Error('Parkur yalnızca lobide değiştirilebilir.');}
   else if(c.action==='director'){
-    if(!['close','replay'].includes(c.setting)||typeof c.enabled!=='boolean')throw new Error('Geçersiz kamera ayarı.');
+    if(c.setting!=='close'||typeof c.enabled!=='boolean')throw new Error('Geçersiz kamera ayarı.');
     director[c.setting]=c.enabled;
   }
   else if(c.action==='pause')race.paused=!race.paused;
   else if(c.action==='auto')race.auto=!race.auto;
   else if(c.action==='next'){if(!race.next())throw new Error('Önce yarışın bitmesi gerekiyor.');}
   else if(c.action==='resetDemo'){
-    if(mode!=='demo')throw new Error('Canlı katılımcılar silinemez.');race=new Race();
+    if(mode!=='demo')throw new Error('Canlı katılımcılar silinemez.');freshSession('demo');
   }else if(c.action==='connect'){
     if(busy)throw new Error('Bağlantı hazırlanıyor.');
     const name=String(c.username||'').replace(/^@/,'').trim();
@@ -101,7 +107,7 @@ async function control(c){
     busy=true;
     try{
       stopLive?.();stopLive=null;
-      if(mode==='demo')race=new Race(); // The connect button explicitly warns that it clears demo data.
+      if(mode==='demo')freshSession('live'); // The connect button explicitly warns that it clears demo data.
       mode='live';username=name;persist();
       stopLive=await connectLive(name,{
         gift(g){race.gift(g.user,g.eventId);persist();broadcast();},
@@ -114,7 +120,7 @@ async function control(c){
     stopLive?.();stopLive=null;connection={state:'offline',message:'TikTok bağlantısı durduruldu. Mevcut yarış korunuyor.'};
   }else if(c.action==='demo'){
     if(mode==='live'&&(race.active.length||race.queue.length))throw new Error('Canlı katılımcılar varken denemeye geçilemez.');
-    stopLive?.();stopLive=null;mode='demo';race=new Race();connection={state:'demo',message:'Deneme modu'};
+    stopLive?.();stopLive=null;freshSession('demo');mode='demo';connection={state:'demo',message:'Deneme modu'};
   }else throw new Error('Bilinmeyen işlem');
 }
 let last=performance.now(),acc=0,ticks=0;

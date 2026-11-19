@@ -36,7 +36,7 @@ try{
     await page.waitForFunction(count=>window.__arena.marbleCount===count,n);
     await page.waitForTimeout(900);await page.locator('#stage').screenshot({path:'test-results/lobby-'+n+'.png'});
   }
-  for(const theme of ['nature','ice','lava','neon']){
+  for(const theme of ['nature','ice','lava','highway','neon']){
     await page.selectOption('#trackSelect',theme);await page.waitForFunction(key=>window.__arena.state.theme===key,theme);
     await page.waitForTimeout(650);await page.locator('#stage').screenshot({path:'test-results/'+theme+'-lobby.png'});
   }
@@ -45,7 +45,7 @@ try{
   monitor.on('pageerror',e=>{errors.push(e.message);console.error('Broadcast:',e.message);});
   await monitor.goto(base+'/?broadcast=1');
   await monitor.waitForFunction(()=>window.__arena?.state!=null,null,{polling:100,timeout:60000});
-  for(const [id,key] of [['closePass','close'],['replayPass','replay']]){
+  for(const [id,key] of [['closePass','close']]){
     for(const enabled of [false,true]){
       await page.bringToFront();
       const response=page.waitForResponse(res=>res.url()===base+'/control' && res.request().postDataJSON()?.setting===key);
@@ -62,12 +62,8 @@ try{
   await page.waitForFunction(()=>window.__arena.state.queue.length===1);
   assert.equal(await page.locator('#stage img').count(),0);
   await page.click('#start');await page.waitForFunction(()=>window.__arena.state.phase==='race');
-  await page.waitForFunction(()=>window.__arena.replay,null,{polling:100,timeout:60000});
-  const replayTime=await page.evaluate(()=>window.__arena.state.time);
-  await page.waitForTimeout(700);
-  assert.ok(await page.evaluate(()=>window.__arena.state.time)>replayTime,'live simulation continues during replay');
-  await page.locator('#stage').screenshot({path:'test-results/replay.png'});
-  await page.waitForFunction(()=>!window.__arena.replay);
+  assert.equal(await page.locator('#replayPass,#replayBadge').count(),0);
+  assert.ok(await page.locator('#standingsDesk').isVisible());
   await page.locator('#stage').screenshot({path:'test-results/race.png'});
   await page.click('#pause');await page.waitForFunction(()=>window.__arena.state.paused);
   const t=await page.evaluate(()=>window.__arena.state.time);await page.waitForTimeout(400);

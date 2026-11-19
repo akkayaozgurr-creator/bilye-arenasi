@@ -19,6 +19,7 @@ jobs:
       - run: npm audit --omit=dev
       - run: npm test
       - run: npx playwright install --only-shell chromium
+      - run: node scripts/capture-preview.mjs
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()

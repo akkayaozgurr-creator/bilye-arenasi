@@ -18,3 +18,9 @@ lib/tiktok.mjs içindeki hediye alanı normalizasyonu ve seri tamamlanma filtres
 Windows paketleme aracı AGPL lisanslı TikTok connector ve proto için npm'in sürüm metadata'sındaki gitHead ile eşleşen kaynak arşivlerini third-party-sources içine indirir. Paketleme kaynak veya lisans indirmesi başarısızsa durur. Test araçları (Playwright) Windows yayıncı paketine dahil değildir.
 
 - cannon-es 0.20.0: MIT, https://github.com/pmndrs/cannon-es — 3D katı cisim fiziği; lisansı node_modules/cannon-es/LICENSE içinde.
+
+## 0.4 surface textures
+
+Poly Haven (CC0): asphalt_02, forrest_ground_01, bark_brown_02, marble_01, snow_02 and aerial_grass_rock. Source pages: https://polyhaven.com/textures and https://polyhaven.com/license.
+ambientCG (CC0): Rock063, Metal049A and Concrete034. Source pages: https://ambientcg.com/list and https://ambientcg.com/license.
+The 1K source maps from https://github.com/OmniTender-Systems/game-visual-assets were converted to WebP. Relief maps for forest floor, snow and asphalt were derived from their color maps. Other normal and roughness maps come from the material sets.

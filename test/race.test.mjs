@@ -127,3 +127,23 @@ test('a finisher rolls beyond the timing line while the recorded finish time sta
  for(let i=21;i<=80;i++)physics.step(1/120,[p],i/120,()=>{});
  assert.ok(p.s>trackLength()+1);assert.equal(p.finish,finish);
 });
+
+test('overall standings count actual wins once and survive restarts beyond the history window',()=>{
+ const r=new Race();
+ for(let i=0;i<105;i++){
+  const id=i%4===0?'bir':'iki'; r.active=[{id,name:id,order:0,startRank:1,finish:i===0?null:12}];
+  r.phase='race';r.end();r.end();
+ }
+ assert.equal(r.history.length,100);
+ assert.deepEqual(r.snapshot().standings.map(p=>p.wins),[78,26]);
+ const restored=new Race(JSON.parse(JSON.stringify(r.save())));assert.deepEqual(restored.snapshot().standings,r.snapshot().standings);
+ const old=r.save();delete old.wins;const migrated=new Race(old);assert.equal(migrated.standings.reduce((n,p)=>n+p.wins,0),100);
+});
+test('new courses have dense physical obstacles and a broad timing line',async()=>{
+ const {THEMES,obstacles,width}=await import('../shared/track.mjs');
+ for(const theme of Object.keys(THEMES)){
+  const t=obstacles(theme,972),len=trackLength(theme);
+  assert.ok(t.bumpers.length+t.spinners.length+t.pits.length>=120);
+  assert.ok(width(len,theme,972)>9);assert.ok(t.pads.length>=8);
+ }
+});

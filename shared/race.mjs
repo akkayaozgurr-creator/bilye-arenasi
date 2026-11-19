@@ -17,6 +17,18 @@ export class Race {
         if (saved[k] !== undefined) this[k] = saved[k];
       }
     }
+    this.coastTime=saved?.coastTime||0;
+    this.wins=new Map(saved?.wins||[]);
+    if(!saved?.wins)for(const round of [...this.history].reverse())this.recordWinner(round.results);
+    this.updateStandings();
+    if(saved?.version===1 && saved.layoutVersion!==4 && this.phase==='race'){
+      this.phase='lobby';this.time=0;this.remaining=40;this.leader=null;
+      for(const p of this.active){
+        for(const k of ['pos','velocity','spin','rotation','dnf','cleared','runOut','usedPads','finishL','previousL'])delete p[k];
+        Object.assign(p,{finish:null,vs:0,vl:0,stuck:0,best:0});
+      }
+      this.placeLobby();
+    }
     this.seenSet = new Set(this.seen);
     this.physics=null;
     if(saved?.version===1 && this.phase==='race' && this.active.some(p=>!p.pos)){this.phase='lobby';this.remaining=40;this.time=0;for(const p of this.active){p.finish=null;p.vs=0;p.vl=0;delete p.pos;delete p.velocity;delete p.spin;delete p.rotation;}this.placeLobby();}
@@ -27,7 +39,7 @@ export class Race {
     this.events = this.events.slice(-30);
   }
   save() {
-    const data = { version: 1 };
+    const data = { version: 1, layoutVersion:4, coastTime:this.coastTime||0, wins:[...this.wins] };
     for (const k of ['seed','round','phase','remaining','time','active','queue','results','history','theme','votes','voteUsers','seen','leader','candidate','candidateTime','lastLead','seq','paused','auto','likes','nextOrder']) data[k] = this[k];
     return data;
   }
@@ -105,7 +117,7 @@ export class Race {
       const p = this.rank().find(x => x.id === id);
       if (p) this.emit('focus', { id, name: p.name, rank: this.rank().indexOf(p) + 1 });
     }
-    const theme = { '!neon': 'neon', '!buz': 'ice', '!lav': 'lava', '!doga':'nature', '!doğa':'nature' }[text];
+    const theme = { '!neon': 'neon', '!buz': 'ice', '!otoban':'highway', '!lav': 'lava', '!doga':'nature', '!doğa':'nature' }[text];
     if (theme && id) {
       if (this.voteUsers[id]) this.votes[this.voteUsers[id]]--;
       this.voteUsers[id] = theme; this.votes[theme] = (this.votes[theme] || 0) + 1;
@@ -118,7 +130,14 @@ export class Race {
       return;
     }
     if (this.phase === 'countdown') { this.remaining -= dt; if (this.remaining <= 0) this.begin(); return; }
-    if (this.phase === 'results') { if (this.auto) { this.remaining -= dt; if (this.remaining <= 0) this.next(); } return; }
+    if (this.phase === 'results') {
+      this.coastTime??=0;
+      if(this.coastTime<8){
+        this.coastTime+=dt;
+        if(!this.physics)this.physics=new Physics(this.active,this.theme,this.time,this.seed);
+        this.physics.step(dt,this.active,this.time+this.coastTime,()=>{},false);
+      }
+      if (this.auto) { this.remaining -= dt; if (this.remaining <= 0) this.next(); } return; }
     this.time += dt;
     if(!this.physics)this.physics=new Physics(this.active,this.theme,this.time-dt,this.seed);
     this.physics.step(dt,this.active,this.time,(type,data)=>this.emit(type,data));
@@ -140,8 +159,19 @@ export class Race {
     const everyoneResolved=this.active.every(p=>p.finish!==null||p.dnf);
     if(finished>=Math.min(10,this.active.length)||everyoneResolved||this.time>=this.maxRace)this.end();
   }
+  recordWinner(results){
+    const p=results.find(entry=>entry.place===1 && entry.finish!=null);
+    if(p)this.wins.set(p.id,{name:p.name,wins:(this.wins.get(p.id)?.wins||0)+1});
+  }
+  updateStandings(){
+    this.standings=[...this.wins].map(([id,w])=>({id,...w}))
+      .sort((a,b)=>b.wins-a.wins||a.name.localeCompare(b.name,'tr')||a.id.localeCompare(b.id)).slice(0,3);
+  }
   end() {
+    if(this.phase!=='race')return;
+    this.coastTime=0;
     this.results = this.rank().map((p,i) => ({ id:p.id, name:p.name, color:p.color, place:p.finish===null?null:i+1, finish:p.finish, gain:p.startRank-i-1 }));
+    this.recordWinner(this.results);this.updateStandings();
     this.history.unshift({ round:this.round, theme:this.theme, results:this.results, at:new Date().toISOString() });
     this.history = this.history.slice(0,100);
     this.phase = 'results'; this.remaining = 15; this.emit('results');
@@ -154,7 +184,7 @@ export class Race {
     this.phase = 'lobby'; this.remaining = 40; this.placeLobby(); this.emit('lobby'); return true;
   }
   snapshot() {
-    return { seed:this.seed, round:this.round, phase:this.phase, remaining:this.remaining, time:this.time, theme:this.theme,
+    return { standings:this.standings, seed:this.seed, round:this.round, phase:this.phase, remaining:this.remaining, time:this.time, theme:this.theme,
       active:this.active, queue:this.queue.map(p=>({id:p.id,name:p.name,color:p.color})), results:this.results,
       length:trackLength(this.theme), targetFinishers:Math.min(10,this.active.length), maxRace:this.maxRace, events:this.events, votes:this.votes, leader:this.leader, paused:this.paused, auto:this.auto, likes:this.likes };
   }
