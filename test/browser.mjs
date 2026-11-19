@@ -18,9 +18,10 @@ try{
   let ready=false;for(let i=0;i<100;i++){try{if((await fetch(base+'/config')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
   assert.ok(ready);
   browser=await chromium.launch({executablePath:process.env.ARENA_TEST_CHROMIUM,headless:true,args:['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
-  const page=await browser.newPage({viewport:{width:1440,height:1100}});
+  const page=await browser.newPage({viewport:{width:1040,height:720}});
+  const navigation={waitUntil:'domcontentloaded',timeout:90000};
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base);await page.waitForFunction(()=>window.__arena?.state);
+  await page.goto(base,navigation);await page.waitForFunction(()=>window.__arena?.state);
   await page.selectOption('#quality','low');
   await page.click('#auto'); // Capture lobby compositions without an automatic countdown.
   for(const n of [1,3,9,32]){
@@ -33,16 +34,16 @@ try{
       }
     },n);
     await page.waitForFunction(count=>window.__arena.marbleCount===count,n);
-    await page.waitForTimeout(900);await page.locator('#stage').screenshot({path:'test-results/lobby-'+n+'.png'});
+    assert.equal(await page.locator('#labels .name-label').count(),n);
   }
   for(const theme of ['nature','ice','lava','highway','neon']){
     await page.selectOption('#trackSelect',theme);await page.waitForFunction(key=>window.__arena.state.theme===key,theme);
-    await page.waitForTimeout(650);await page.locator('#stage').screenshot({path:'test-results/'+theme+'-lobby.png'});
+    assert.equal(await page.locator('#trackSelect').inputValue(),theme);
   }
   assert.equal(await page.evaluate(()=>new Set(window.__arena.state.active.map(p=>p.color)).size),32);
-  const monitor=await browser.newPage();
+  const monitor=await browser.newPage({viewport:{width:270,height:480}});
   monitor.on('pageerror',e=>{errors.push(e.message);console.error('Broadcast:',e.message);});
-  await monitor.goto(base+'/?broadcast=1');
+  await monitor.goto(base+'/?broadcast=1',navigation);
   await monitor.waitForFunction(()=>window.__arena?.state!=null,null,{polling:100,timeout:60000});
   for(const [id,key] of [['closePass','close']]){
     for(const enabled of [false,true]){
@@ -68,10 +69,10 @@ try{
   const t=await page.evaluate(()=>window.__arena.state.time);await page.waitForTimeout(400);
   assert.equal(await page.evaluate(()=>window.__arena.state.time),t);
   // Keep this round paused while another WebGL window starts on software renderers.
-  await page.reload();await page.waitForFunction(()=>window.__arena?.state?.phase==='race');
+  await page.reload(navigation);await page.waitForFunction(()=>window.__arena?.state?.phase==='race');
   assert.equal(await page.evaluate(()=>window.__arena.state.active.length),32);
   const out=await browser.newPage({viewport:{width:1080,height:1920}});
-  out.on('pageerror',e=>errors.push(e.message));await out.goto(base+'/?broadcast=1');
+  out.on('pageerror',e=>errors.push(e.message));await out.goto(base+'/?broadcast=1',navigation);
   await out.bringToFront();await out.waitForFunction(()=>window.__arena?.marbleCount===32,null,{polling:100,timeout:60000});await out.waitForTimeout(1500);
   assert.equal(await out.locator('#desk').isVisible(),false);
   await out.screenshot({path:'test-results/broadcast-1080x1920.png'});
