@@ -8,8 +8,7 @@ import { once } from 'node:events';
 import { Race } from '../shared/race.mjs';
 const dir=mkdtempSync(join(tmpdir(),'arena-browser-')),base='http://127.0.0.1:18787';
 mkdirSync('test-results',{recursive:true});
-// Use the normal session restore path with a course that has actual leader changes
-// at about 2.4, 13 and 26 seconds. New games outside this test keep their random seed.
+// Use a repeatable layout for the captured UI compositions.
 const fixture=new Race();
 fixture.seed=123;
 writeFileSync(join(dir,'session.json'),JSON.stringify({mode:'demo',race:fixture.save()}));

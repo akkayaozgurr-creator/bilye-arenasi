@@ -53,7 +53,8 @@ test('extra gifts do not change physical state or grid',()=>{
 });
 test('3D sphere collisions exchange momentum; a separated lane passes untouched',()=>{
  const r=new Race();for(const id of ['a','b','c'])r.gift(user(id),id);r.begin();
- const [a,b,c]=r.active;for(const [p,l,v]of [[a,-.4,2],[b,.4,-2],[c,4,0]]){const body=r.physics.bodies.get(p.id),pos=world(25,l,.4,r.theme,r.seed);body.position.set(pos.x,pos.y,pos.z);body.velocity.set(v,0,0);p.s=25;p.l=l;}
+ // Isolate sphere-to-sphere impulses on the unobstructed start straight.
+ const [a,b,c]=r.active;for(const [p,l,v]of [[a,-.4,2],[b,.4,-2],[c,4,0]]){const body=r.physics.bodies.get(p.id),pos=world(17,l,.4,r.theme,r.seed);body.position.set(pos.x,pos.y,pos.z);body.velocity.set(v,0,0);p.s=17;p.l=l;}
  for(let i=0;i<10;i++)r.step(1/120);
  assert.ok(a.velocity[0]<0);assert.ok(b.velocity[0]>0);assert.ok(Math.abs(c.velocity[0])<.15);
 });

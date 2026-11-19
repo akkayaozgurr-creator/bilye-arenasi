@@ -22,6 +22,7 @@ export class Race {
     if(!saved?.wins)for(const round of [...this.history].reverse())this.recordWinner(round.results);
     this.updateStandings();
     if(saved?.version===1 && saved.layoutVersion!==4 && this.phase==='race'){
+      this.seed??=randomBytes(4).readUInt32LE();
       this.phase='lobby';this.time=0;this.remaining=40;this.leader=null;
       for(const p of this.active){
         for(const k of ['pos','velocity','spin','rotation','dnf','cleared','runOut','usedPads','finishL','previousL'])delete p[k];
