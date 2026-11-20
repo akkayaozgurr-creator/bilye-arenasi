@@ -12,7 +12,7 @@
     </header>
     <div id="invite" hidden>Sonraki yarış başlamadan önce hediye gönder, yarışa katıl.</div>
     <ol id="leaders" aria-label="Canlı sıralama"></ol>
-    <div id="centerMessage"><span class="eyebrow">HER İSİM BİR HİKÂYE</span><h2>Yerini al.<br>Yarış başlasın.</h2><p id="entryHint">Bir hediye · Bir yarış · Tek bilye</p></div>
+    <div id="centerMessage"><h2>İlk yarışçı bekleniyor</h2></div>
     <section id="standingsOverlay" hidden><strong>Genel tablo</strong><ol id="standingsAir"></ol></section>
     <div id="countdown" hidden></div>
     <div id="event"><span id="eventKicker"></span><strong id="eventName"></strong></div>
@@ -20,6 +20,7 @@
     <div class="bottom-hud"><span id="section">Katılım açık</span><span id="queue">SIRADA 0</span><p id="rule">Hediye gönderen yarışa katılır. Her kullanıcıya en fazla bir bilye.</p></div>
     <div id="offline" hidden>GÖRÜNTÜ BAĞLANTISI KESİLDİ<br><small>Yeniden bağlanılıyor…</small></div>
   </section>
+  <a id="deskReturn" class="button" href="/" target="_blank" rel="noopener">Yayın masası ↗</a>
   <aside id="desk">
     <div class="desk-head"><span class="eyebrow">OZ’ERA / LIVE PLAY</span><h2>Yayın masası</h2><p>Parkur akar. Reji anı yakalar.</p></div>
     <div class="status"><span id="connectionDot"></span><div><b id="connectionTitle">Motor bağlanıyor</b><p id="connectionText">Yerel yarış sunucusu bekleniyor.</p></div></div>
@@ -48,7 +49,7 @@
     </section>
     <section class="card"><div class="card-title"><h3>Yayın ekranı</h3><span class="pill">9:16</span></div>
       <a class="button full" href="/?broadcast=1" target="_blank" rel="noopener">Temiz yayın ekranını aç ↗</a>
-      <p>LIVE Studio / OBS için 1080 × 1920. Alt %20, TikTok yorumları için ayrıldı. Yayın ekranında sesi ayrıca açabilirsin: bağlantıya <code>&amp;sound=1</code> ekle; tarayıcı otomatik sese izin vermelidir.</p>
+      <p>Kontroller bu sekmede kalır. Temiz yayın penceresinde M tuşu yayın masasını ayrı sekmede açar. LIVE Studio / OBS için 1080 × 1920. Alt %20, TikTok yorumları için ayrıldı. Yayın ekranında sesi ayrıca açabilirsin: bağlantıya <code>&amp;sound=1</code> ekle; tarayıcı otomatik sese izin vermelidir.</p>
     </section>
     <section class="card"><h3>İzleyici komutları</h3><p><b>!bilyem</b> → sıra bilgisi ve uygun anda yakın çekim.<br><b>!neon · !doga · !buz · !lav · !otoban</b> → sonraki parkuru seç.</p><p id="votes">Henüz oy yok.</p></section>
     <section class="card"><div class="card-title"><h3>Olay akışı</h3><a href="/results.csv">Sonuçları indir ↓</a></div><ol id="log"></ol></section>

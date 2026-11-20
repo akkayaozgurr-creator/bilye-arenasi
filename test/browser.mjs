@@ -51,6 +51,16 @@ try{
   monitor.on('pageerror',e=>{errors.push(e.message);console.error('Broadcast:',e.message);});
   await monitor.goto(base+'/?broadcast=1',navigation);
   await monitor.waitForFunction(()=>window.__arena?.state!=null,null,{polling:100,timeout:60000});
+  assert.equal(await monitor.locator('#deskReturn').isVisible(),false);
+  await monitor.setViewportSize({width:1889,height:943});
+  const rect=await monitor.locator('#stage').boundingBox();
+  assert.ok(Math.abs(rect.width/rect.height-9/16)<.001);
+  assert.ok(Math.abs(rect.x-(1889-rect.width)/2)<1);
+  assert.ok(await monitor.locator('#deskReturn').isVisible());
+  const opened=monitor.waitForEvent('popup');await monitor.keyboard.press('m');
+  const desk=await opened;await desk.waitForURL(base+'/');await desk.close();
+  assert.ok(monitor.url().endsWith('?broadcast=1'));
+  await monitor.setViewportSize({width:270,height:480});
   for(const [id,key] of [['closePass','close']]){
     for(const enabled of [false,true]){
       await page.bringToFront();

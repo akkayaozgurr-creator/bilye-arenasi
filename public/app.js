@@ -11,7 +11,13 @@ THREE.DefaultLoadingManager.onStart=()=>{assetsReady=false;};
 THREE.DefaultLoadingManager.onLoad=()=>{assetsReady=true;};
 const $=id=>document.getElementById(id);
 const broadcast=new URLSearchParams(location.search).has('broadcast');
-if(broadcast)document.body.classList.add('broadcast');
+if(broadcast){
+ document.body.classList.add('broadcast');
+ document.title='Yarış Arenası · Temiz Yayın';
+ window.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='m'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('deskReturn').click();
+ });
+}
 const frames=[];let clockOffset=0,displayTime=0;
 let state=null, token='', socket=null, lastSeq=null;
 let focus=null, eventUntil=0, lastRound=-1, themeKey='',courseSeed;
@@ -317,7 +323,7 @@ function drawUI(){
   $('progress').style.width=(s.phase==='race'?(first?.s||0)/s.length*100:s.phase==='lobby'?(40-s.remaining)/40*100:100)+'%';
   $('section').textContent=s.phase==='race'?section(first?.s||0,s.theme):s.phase==='lobby'?'Katılım açık':'Katılım sonraki yarışa';
   const comment=s.entryMode==='comment',hint=comment?'Yoruma “Hadi Yarışalım” yaz · Kişi başına tek bilye':'Bir hediye · Bir yarış · Kişi başına tek bilye';
-  $('entryHint').textContent=hint;$('entryMode').value=s.entryMode;$('camera').value=s.director.camera;
+  $('entryMode').value=s.entryMode;$('camera').value=s.director.camera;
   $('gift').textContent=comment?'Hadi Yarışalım yaz':'Hediye gönder';
   stage.classList.toggle('racing',s.phase==='race');stage.classList.toggle('finishing',s.phase==='results');
   $('invite').hidden=comment||s.mode!=='live'||s.connection.state!=='connected'||s.phase!=='race'||s.paused||s.round%3!==1||s.time<74||s.time>79;
