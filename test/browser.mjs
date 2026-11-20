@@ -58,7 +58,8 @@ try{
   assert.ok(Math.abs(rect.x-(1889-rect.width)/2)<1);
   assert.ok(await monitor.locator('#deskReturn').isVisible());
   const opened=monitor.waitForEvent('popup');await monitor.keyboard.press('m');
-  const desk=await opened;await desk.waitForURL(base+'/');await desk.close();
+  const desk=await opened;await desk.waitForURL(base+'/',{waitUntil:'domcontentloaded',timeout:90000});
+  assert.ok(await desk.locator('#desk').isVisible());await desk.close();
   assert.ok(monitor.url().endsWith('?broadcast=1'));
   await monitor.setViewportSize({width:270,height:480});
   for(const [id,key] of [['closePass','close']]){
