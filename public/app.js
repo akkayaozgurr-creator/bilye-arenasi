@@ -6,6 +6,9 @@ import {materialMap,landscape,finishMaterial} from '/materials.js';
 
 import {skyFor,themedScenery,buildPodium} from './scenery.js';
 
+let assetsReady=true,renderedFrames=0;
+THREE.DefaultLoadingManager.onStart=()=>{assetsReady=false;};
+THREE.DefaultLoadingManager.onLoad=()=>{assetsReady=true;};
 const $=id=>document.getElementById(id);
 const broadcast=new URLSearchParams(location.search).has('broadcast');
 if(broadcast)document.body.classList.add('broadcast');
@@ -463,8 +466,8 @@ function frame(now){
   const live=interpolate(a,b,t);
   updateMarbles(live,now);cameraPose(live,now);
   if(now-labelsAt>=50){placeLabels(live);labelsAt=now;}
-  renderer.setScissorTest(false);renderer.setViewport(0,0,stage.clientWidth,stage.clientHeight);renderer.render(scene,camera);
+  renderer.setScissorTest(false);renderer.setViewport(0,0,stage.clientWidth,stage.clientHeight);renderer.render(scene,camera);renderedFrames++;
 
 }
 requestAnimationFrame(frame);
-window.__arena={get state(){return state;},get marbleCount(){return meshes.size;}};
+window.__arena={get frames(){return renderedFrames;},get assetsReady(){return assetsReady;},get state(){return state;},get marbleCount(){return meshes.size;}};

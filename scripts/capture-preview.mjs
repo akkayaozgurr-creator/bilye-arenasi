@@ -24,7 +24,7 @@ try{
    const base='http://127.0.0.1:18789';
    for(let i=0;i<100;i++){try{if((await fetch(base+'/config')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
    const page=await browser.newPage({viewport:{width:640,height:1024}});
-   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
    page.on('response',r=>{if(r.url().includes('/textures/') && !r.ok())errors.push(r.url()+' '+r.status());});
    await page.goto(base+'/?broadcast=1');await page.waitForFunction(()=>window.__arena?.marbleCount===12);
    async function view(value){
@@ -34,7 +34,8 @@ try{
      if(!res.ok)throw Error('Camera rejected');
     },value);
     await page.waitForFunction(v=>window.__arena.state.director.camera===v,value);
-    await page.waitForLoadState('networkidle');await page.waitForTimeout(1400);
+    const before=await page.evaluate(()=>window.__arena.frames);
+    await page.waitForFunction(n=>window.__arena.assetsReady&&window.__arena.frames>=n+3,before,{polling:200,timeout:90000});
    }
    if(shot==='podium'){await page.waitForFunction(()=>document.querySelectorAll('#podiumRows .podium-row').length===10);await page.waitForTimeout(1400);await page.screenshot({path:'test-results/podium.png'});}
    else{await view('side');await page.screenshot({path:'test-results/'+key+'-side.png'});

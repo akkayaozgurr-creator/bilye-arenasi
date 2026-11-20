@@ -154,7 +154,9 @@ let last=performance.now(),acc=0,ticks=0;
 const interval=setInterval(()=>{
   const now=performance.now();acc+=Math.min(0.25,(now-last)/1000);last=now;
   while(acc>=1/120){race.step(1/120);acc-=1/120;}
-  if(++ticks%2===0)broadcast();
+  ticks++;
+  const cadence=race.paused?60:race.phase==='race'?2:6;
+  if(ticks%cadence===0)broadcast();
   if(ticks%60===0)persist();
 },1000/60);
 server.listen(port,'127.0.0.1',()=>console.log('\nYarış Arenası: '+origin+'\nYayın: '+origin+'/?broadcast=1\nKapatmak için Ctrl+C.\n'));
