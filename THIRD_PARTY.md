@@ -24,3 +24,6 @@ Windows paketleme aracı AGPL lisanslı TikTok connector ve proto için npm'in s
 Poly Haven (CC0): asphalt_02, forrest_ground_01, bark_brown_02, marble_01, snow_02 and aerial_grass_rock. Source pages: https://polyhaven.com/textures and https://polyhaven.com/license.
 ambientCG (CC0): Rock063, Metal049A and Concrete034. Source pages: https://ambientcg.com/list and https://ambientcg.com/license.
 The 1K source maps from https://github.com/OmniTender-Systems/game-visual-assets were converted to WebP. Relief maps for forest floor, snow and asphalt were derived from their color maps. Other normal and roughness maps come from the material sets.
+
+## 0.5 surface art
+New deck, basalt and glacial ice maps layer original panel, fissure, specular and emission patterns on the included CC0 metal, rock and snow scans. The orbital star field and planets are original procedural artwork.

@@ -36,7 +36,7 @@ export function courseArt(group,key,seed,obs,len,v){
  };
  const wood=mat('wood',{color:0xf6d9af},'wood'),stone=mat('stone',{color:0xb6ada3},'stone'),metal=mat('metal',{color:0x879bb4,metalness:.54},'metal');
  const glow=mat('glow',{color:0x76fff1,emissive:0x2ae1c7,emissiveIntensity:1.35});
- const ice=mat('ice',{color:0x96dcf4,roughness:.18,metalness:.20},'snow'),basalt=mat('basalt',{color:0x55464b},'stone');
+ const ice=mat('ice',{color:0x96dcf4,roughness:.29,metalness:.12},'glacier'),basalt=mat('basalt',{color:0xb4a3a0},'basalt');
  const orange=mat('orange',{color:0xff6314,roughness:.48}),paint=mat('paint',{color:0xf3efe3,roughness:.62});
  const concrete=mat('concrete',{color:0xc8c6ba},'concrete'),rubber=mat('rubber',{color:0x222428,roughness:.89});
  const warm=mat('warm',{color:0xffbe41,emissive:0xff8a12,emissiveIntensity:.28});

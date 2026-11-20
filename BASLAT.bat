@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title Bilye Arenasi
+title Yaris Arenasi
 if exist "node\node.exe" (
   set "ARENA_NODE=%~dp0node\node.exe"
 ) else (

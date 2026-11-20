@@ -11,12 +11,16 @@ export class Race {
     this.theme = 'neon'; this.votes = {}; this.voteUsers = {}; this.seen = [];
     this.leader = null; this.candidate = null; this.candidateTime = 0; this.lastLead = -20;
     this.events = []; this.seq = 0; this.paused = false; this.auto = true;
-    this.likes = 0; this.capacity = 32; this.maxRace = 240; this.nextOrder = 0;
+    this.likes = 0; this.capacity = 100; this.maxRace = 240; this.nextOrder = 0;
     if (saved && saved.version === 1) {
       for (const k of ['seed','round','phase','remaining','time','active','queue','results','history','theme','votes','voteUsers','seen','leader','candidate','candidateTime','lastLead','seq','paused','auto','likes','nextOrder']) {
         if (saved[k] !== undefined) this[k] = saved[k];
       }
     }
+    this.entryMode=saved?.entryMode==='comment'?'comment':'gift';
+    this.splits=saved?.splits||[];
+    this.front=saved?.front??Math.max(0,...this.active.map(p=>p.s));
+    this.frontTime=saved?.frontTime??this.time;
     this.coastTime=saved?.coastTime||0;
     this.wins=new Map(saved?.wins||[]);
     if(!saved?.wins)for(const round of [...this.history].reverse())this.recordWinner(round.results);
@@ -40,11 +44,15 @@ export class Race {
     this.events = this.events.slice(-30);
   }
   save() {
-    const data = { version: 1, layoutVersion:4, coastTime:this.coastTime||0, wins:[...this.wins] };
+    const data = { version: 1, entryMode:this.entryMode, splits:this.splits, front:this.front, frontTime:this.frontTime, layoutVersion:4, coastTime:this.coastTime||0, wins:[...this.wins] };
     for (const k of ['seed','round','phase','remaining','time','active','queue','results','history','theme','votes','voteUsers','seen','leader','candidate','candidateTime','lastLead','seq','paused','auto','likes','nextOrder']) data[k] = this[k];
     return data;
   }
-  gift(user, eventId) {
+  gift(user,eventId) {
+    if(this.entryMode!=='gift')return {status:'ignored'};
+    return this.admit(user,eventId);
+  }
+  admit(user, eventId) {
     const id = clean(user?.id, 96), name = clean(user?.name || user?.id, 48).replace(/^@/, '');
     if (!id || !name) return { status: 'invalid' };
     if (eventId) {
@@ -56,7 +64,7 @@ export class Race {
     let entry = this.active.find(p => p.id === id) || this.queue.find(p => p.id === id);
     if (entry) {
       entry.name = name;
-      this.emit('thanks', { id, name });
+      if(this.entryMode==='gift')this.emit('thanks', { id, name });
       return { status: 'existing', id };
     }
     entry = { id, name, color: null, order: this.nextOrder++, s: 0, l: 0, vs: 0, vl: 0, finish: null, checkpoint: 0, stuck: 0, best: 0, rescues: 0, startRank: 0 };
@@ -83,7 +91,7 @@ export class Race {
   }
   placeLobby() {
     this.assignColors();
-    this.active.forEach((p, i) => { p.s = 10 - Math.floor(i / 8) * 1.05; p.l = (i % 8 - 3.5) * 1.23; });
+    this.active.forEach((p, i) => { p.s = 10 - Math.floor(i / 10) * 1.08; p.l = (i % 10 - 4.5) * 1.03; });
   }
   start() {
     if (this.phase !== 'lobby' || !this.active.length) return false;
@@ -91,18 +99,19 @@ export class Race {
   }
   begin() {
     const rng=randomStream(this.seed,'grid');
-    const slots=Array.from({length:this.capacity},(_,i)=>i);
+    const slots=Array.from({length:Math.min(this.capacity,Math.max(10,Math.ceil(this.active.length/10)*10))},(_,i)=>i);
     for(let i=slots.length-1;i>0;i--){
       const j=Math.floor(rng()*(i+1));
       [slots[i],slots[j]]=[slots[j],slots[i]];
     }
     this.active.forEach((p,i)=>{
       const slot=slots[i];
-      p.s=10-Math.floor(slot/8)*1.15+(rng()-.5)*.22;
-      p.l=(slot%8-3.5)*1.25+(rng()-.5)*.24;
+      p.s=10-Math.floor(slot/10)*1.08+(rng()-.5)*.12;
+      p.l=(slot%10-4.5)*1.03+(rng()-.5)*.12;
       p.vs=0; p.vl=0; p.best=p.s; p.checkpoint=0;
     });
     this.rank().forEach((p,i)=>{p.startRank=i+1;});
+    this.splits=[];this.front=Math.max(...this.active.map(p=>p.s));this.frontTime=0;
     this.physics=new Physics(this.active,this.theme,0,this.seed);
     this.phase = 'race'; this.time = 0; this.leader = null; this.lastLead = -20; this.emit('start');
   }
@@ -112,8 +121,11 @@ export class Race {
       return Number(!!a.dnf)-Number(!!b.dnf) || b.s - a.s || a.order - b.order;
     });
   }
-  chat(user, comment) {
+  chat(user, comment,eventId) {
     const id = clean(user?.id, 96), text = clean(comment).toLocaleLowerCase('tr');
+    if(this.entryMode==='comment' && String(comment??'').normalize('NFKC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('tr')==='hadi yarışalım'){
+      return this.admit(user,eventId);
+    }
     if (text === '!bilyem') {
       const p = this.rank().find(x => x.id === id);
       if (p) this.emit('focus', { id, name: p.name, rank: this.rank().indexOf(p) + 1 });
@@ -142,16 +154,24 @@ export class Race {
     this.time += dt;
     if(!this.physics)this.physics=new Physics(this.active,this.theme,this.time-dt,this.seed);
     this.physics.step(dt,this.active,this.time,(type,data)=>this.emit(type,data));
-    const first = this.rank()[0];
-    if (first) {
-      if (!this.leader) this.leader = first.id;
-      if (first.id !== this.leader) {
-        if (this.candidate !== first.id) { this.candidate = first.id; this.candidateTime = 0; }
+    const first = this.active.reduce((lead,p)=>p.dnf?lead:!lead||p.s>lead.s?p:lead,null);
+    if(first && first.s>this.front){
+      const end=Math.min(first.s,trackLength(this.theme));
+      for(let i=Math.floor(this.front*2)+1;i<=Math.floor(end*2);i++)
+        this.splits[i]=this.frontTime+(i/2-this.front)/(first.s-this.front)*(this.time-this.frontTime);
+      this.front=first.s;this.frontTime=this.time;
+    }
+    const leader=this.active.find(p=>p.finish!==null);
+    const rankedFirst=leader?this.rank()[0]:first;
+    if (rankedFirst) {
+      if (!this.leader) this.leader = rankedFirst.id;
+      if (rankedFirst.id !== this.leader) {
+        if (this.candidate !== rankedFirst.id) { this.candidate = rankedFirst.id; this.candidateTime = 0; }
         this.candidateTime += dt;
         if (this.candidateTime > 0.4) {
-          const from = this.leader; this.leader = first.id; this.candidate = null;
+          const from = this.leader; this.leader = rankedFirst.id; this.candidate = null;
           if (this.time - this.lastLead > 8) {
-            this.emit('lead', { from, id: first.id, name: first.name }); this.lastLead = this.time;
+            this.emit('lead', { from, id: rankedFirst.id, name: rankedFirst.name }); this.lastLead = this.time;
           }
         }
       } else { this.candidate = null; this.candidateTime = 0; }
@@ -184,9 +204,22 @@ export class Race {
     this.votes = {}; this.voteUsers = {}; this.time = 0; this.leader = null; this.candidate = null;
     this.phase = 'lobby'; this.remaining = 40; this.placeLobby(); this.emit('lobby'); return true;
   }
+  gap(p,winner){
+    if(p.dnf||!winner||this.phase!=='race')return null;
+    if(p.id===winner.id)return 0;
+    if(p.finish!==null && winner.finish!==null)return p.finish-winner.finish;
+    const d=p.s*2,i=Math.floor(d),a=this.splits[i];
+    if(a==null)return null;
+    const next=this.splits[i+1];
+    const portion=next==null?(p.s-i/2)/Math.max(.00001,this.front-i/2):d-i;
+    const passage=a+Math.max(0,Math.min(1,portion))*((next??this.frontTime)-a);
+    return Math.max(0,this.time-passage);
+  }
   snapshot() {
+    const winner=this.rank()[0];
     return { standings:this.standings, seed:this.seed, round:this.round, phase:this.phase, remaining:this.remaining, time:this.time, theme:this.theme,
-      active:this.active, queue:this.queue.map(p=>({id:p.id,name:p.name,color:p.color})), results:this.results,
+      capacity:this.capacity,entryMode:this.entryMode,
+      active:this.active.map(p=>({id:p.id,name:p.name,color:p.color,order:p.order,s:p.s,l:p.l,pos:p.pos,rotation:p.rotation,finish:p.finish,dnf:p.dnf,cleared:p.cleared,gap:this.gap(p,winner)})), queue:this.queue.map(p=>({id:p.id,name:p.name,color:p.color})), results:this.results,
       length:trackLength(this.theme), targetFinishers:Math.min(10,this.active.length), maxRace:this.maxRace, events:this.events, votes:this.votes, leader:this.leader, paused:this.paused, auto:this.auto, likes:this.likes };
   }
 }

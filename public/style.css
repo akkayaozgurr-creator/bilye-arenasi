@@ -14,3 +14,14 @@ body.broadcast main{padding:0;display:block;max-width:none}body.broadcast #desk{
 :is(#standingsDesk,#standingsAir) li:has(b)::before{counter-increment:winners;content:counter(winners);color:#afd5ca}
 :is(#standingsDesk,#standingsAir) li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#standingsDesk,#standingsAir) li b{font-size:.85em;color:#cbe6dd}
+
+#stage.racing #leaders{top:22%;left:6%;right:6%;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6cqw}
+#stage.racing #leaders li{max-width:none;min-width:0;padding:.85cqw 1.25cqw;gap:1cqw;font-size:2.25cqw;background:#07101bd9;backdrop-filter:none}
+#leaders small{margin-left:auto;font-size:2.1cqw;color:#a8e8ed;white-space:nowrap;font-variant-numeric:tabular-nums}
+#invite{position:absolute;top:17.8%;left:6%;right:6%;border-left:2px solid #80f5e1;background:#0b2836ee;padding:1.4cqw 2cqw;color:#d4fcf4;font-size:2.3cqw;font-weight:650}
+#timingCard summary{cursor:pointer}#allGaps{max-height:300px;overflow:auto;line-height:1.8;font-variant-numeric:tabular-nums}
+#stage.finishing .vignette{background:linear-gradient(#071019d9,transparent 35%,transparent 57%,#071019d9 82%)}
+#stage.finishing #podium{top:61%;left:6%;right:6%;padding:2.5cqw 3cqw;background:#091622e8;border-radius:8px;backdrop-filter:none}
+#podium h2{display:none}#podiumRows{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:2cqw;overflow:hidden}
+#podium .podium-row{gap:.7cqw;padding:.55cqw 0!important}#podium .podium-row b{font-size:2.5cqw!important}#podium .podium-row span{font-size:2.35cqw!important;white-space:nowrap}#podium .podium-row small{font-size:1.9cqw}
+#podium #comeback{margin:.65cqw 0 0;font-size:1.9cqw}#stage.finishing .bottom-hud,#stage.finishing #event{display:none}

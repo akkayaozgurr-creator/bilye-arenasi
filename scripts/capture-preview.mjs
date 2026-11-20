@@ -9,11 +9,13 @@ import {Race} from '../shared/race.mjs';
 mkdirSync('test-results',{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.ARENA_TEST_CHROMIUM,headless:true,args:['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try{
- for(const key of ['highway','nature','ice']){
+ for(const shot of ['neon','ice','lava','podium']){
+  const key=shot==='podium'?'neon':shot;
   const race=new Race();race.seed=8621;race.selectTrack(key);
   for(const name of ['Ada','Deniz','İpek','Bora','Eylül','Mert','Lina','Özgür','Arda','Nil','Can','Ela'])race.gift({id:name,name},name);
   race.begin();
   while(race.rank()[0].s<45)race.step(1/120);
+  if(shot==='podium')while(race.phase==='race')race.step(1/120);
   race.paused=true;
   const dir=mkdtempSync(join(tmpdir(),'arena-preview-'));
   writeFileSync(join(dir,'session.json'),JSON.stringify({mode:'demo',race:race.save()}));
@@ -25,11 +27,18 @@ try{
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.url().includes('/textures/') && !r.ok())errors.push(r.url()+' '+r.status());});
    await page.goto(base+'/?broadcast=1');await page.waitForFunction(()=>window.__arena?.marbleCount===12);
-   await page.evaluate(()=>{document.getElementById('camera').value='wide';});
-   await page.waitForLoadState('networkidle');await page.waitForTimeout(1600);
-   await page.screenshot({path:'test-results/'+key+'-track.png'});
-   await page.evaluate(()=>{document.getElementById('camera').value='close';});
-   await page.waitForTimeout(2200);await page.screenshot({path:'test-results/'+key+'-close.png'});
+   async function view(value){
+    await page.evaluate(async value=>{
+     const {token}=await(await fetch('/config')).json();
+     const res=await fetch('/control',{method:'POST',headers:{'X-Arena-Token':token,'Content-Type':'application/json'},body:JSON.stringify({action:'camera',value})});
+     if(!res.ok)throw Error('Camera rejected');
+    },value);
+    await page.waitForFunction(v=>window.__arena.state.director.camera===v,value);
+    await page.waitForLoadState('networkidle');await page.waitForTimeout(1400);
+   }
+   if(shot==='podium'){await page.waitForFunction(()=>document.querySelectorAll('#podiumRows .podium-row').length===10);await page.waitForTimeout(1400);await page.screenshot({path:'test-results/podium.png'});}
+   else{await view('side');await page.screenshot({path:'test-results/'+key+'-side.png'});
+   await view('overview');await page.screenshot({path:'test-results/'+key+'-track.png'});}
    await page.close();if(errors.length)throw new Error(errors.join('\n'));
   }finally{const stopped=once(child,'exit');child.kill();await stopped;rmSync(dir,{recursive:true,force:true});}
  }

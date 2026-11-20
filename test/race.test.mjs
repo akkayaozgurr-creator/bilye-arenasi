@@ -24,8 +24,8 @@ test('gift series only admits on confirmed completion; legacy and nested payload
 });
 test('countdown locks roster; active users cannot also queue; overflow is retained',()=>{
   const r=new Race();
-  for(let i=0;i<33;i++)r.gift(user('u'+i),'event'+i);
-  assert.equal(r.active.length,32);assert.equal(r.queue.length,1);
+  for(let i=0;i<101;i++)r.gift(user('u'+i),'event'+i);
+  assert.equal(r.active.length,100);assert.equal(r.queue.length,1);
   r.start();
   assert.equal(r.gift(user('late'),'late').status,'queued');
   assert.equal(r.gift(user('u1'),'extra').status,'existing');
@@ -64,9 +64,9 @@ test('obstacles only deflect contacting marbles',()=>{
  for(let i=0;i<240;i++)physics.step(1/120,players,i/120,()=>{});
  assert.ok(players[1].s>players[0].s+1,'clear lane keeps its momentum');
 });
-test('all 32 players have distinct colors, including after queue promotion',()=>{
- const r=new Race();for(let i=0;i<64;i++)r.gift(user('u'+i),'e'+i);
- assert.equal(new Set(r.active.map(p=>p.color)).size,32);r.begin();r.end();r.next();assert.equal(new Set(r.active.map(p=>p.color)).size,32);
+test('all 100 players have distinct colors, including after queue promotion',()=>{
+ const r=new Race();for(let i=0;i<200;i++)r.gift(user('u'+i),'e'+i);
+ assert.equal(new Set(r.active.map(p=>p.color)).size,100);r.begin();r.end();r.next();assert.equal(new Set(r.active.map(p=>p.color)).size,100);
 });
 test('real U turns reverse heading; tracks have different geometry',()=>{
  assert.ok(frame(0).tz<0);assert.ok(frame(260).tz>0);assert.notEqual(trackLength('neon'),trackLength('nature'));
@@ -118,7 +118,7 @@ test('a grounded marble receives a pad impulse once; adjacent and airborne marbl
  const physics=new Physics(players,'neon',0,seed);
  physics.bodies.get('p2').position.y+=2;
  for(let i=0;i<30;i++)physics.step(1/120,players,i/120,()=>{});
- assert.deepEqual(players[0].usedPads,[pad.id]);assert.equal(players[1].usedPads,undefined);assert.equal(players[2].usedPads,undefined);
+ assert.ok(players[0].vs>players[1].vs+2.5,"pad must measurably increase forward speed");assert.deepEqual(players[0].usedPads,[pad.id]);assert.equal(players[1].usedPads,undefined);assert.equal(players[2].usedPads,undefined);
 });
 test('a finisher rolls beyond the timing line while the recorded finish time stays fixed',()=>{
  const p={id:'p',s:trackLength()-.08,l:2,finish:null,best:0,stuck:0};
@@ -147,4 +147,28 @@ test('new courses have dense physical obstacles and a broad timing line',async()
   assert.ok(t.bumpers.length+t.spinners.length+t.pits.length>=120);
   assert.ok(width(len,theme,972)>9);assert.ok(t.pads.length>=8);
  }
+});
+
+test('entry mode survives restarts, shares the 100-seat queue and rejects the other trigger',()=>{
+ const race=new Race();
+ assert.equal(race.entryMode,'gift');race.chat(user(),'Hadi Yarışalım');assert.equal(race.active.length,0);
+ race.entryMode='comment';
+ assert.equal(race.gift(user(),'g').status,'ignored');
+ race.chat(user(),'Hadi Yarışalım!');assert.equal(race.active.length,0);
+ assert.equal(race.chat(user(),'  Hadi   Yarışalım  ','m1').status,'joined');
+ assert.equal(race.chat(user(),'Hadi Yarışalım','m2').status,'existing');
+ const copy=new Race(JSON.parse(JSON.stringify(race.save())));
+ assert.equal(copy.entryMode,'comment');assert.equal(copy.chat(user(),'Hadi Yarışalım','m1').status,'duplicate');
+ for(let i=0;i<100;i++)copy.chat(user('entrant'+i),'Hadi Yarışalım');
+ assert.equal(copy.active.length,100);assert.equal(copy.queue.length,1);
+ copy.entryMode='gift';assert.equal(copy.gift(user(),'g').status,'existing');
+ copy.begin();for(const p of copy.active)assert.ok(p.s>=-7&&Math.abs(p.l)<5.4);
+});
+test('time gaps interpolate first passage and use exact finish times',()=>{
+ const race=new Race();race.phase='race';race.time=12;race.front=20;race.frontTime=12;
+ race.splits[32]=8;race.splits[33]=8.5;
+ const leader={id:'a',s:20,finish:null},chaser={id:'b',s:16.25,finish:null};
+ assert.equal(race.gap(leader,leader),0);assert.equal(race.gap(chaser,leader),3.75);
+ assert.equal(race.gap({...chaser,s:1},leader),null);
+ leader.finish=10;chaser.finish=11.2;assert.ok(Math.abs(race.gap(chaser,leader)-1.2)<1e-10);
 });

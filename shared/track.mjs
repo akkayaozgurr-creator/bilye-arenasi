@@ -1,6 +1,6 @@
 export const RADIUS=.38;
 export const THEMES={
- neon:{name:'Neon Arena',sky:0x07131d,road:0x183a48,rail:0x42ead5,accent:0xff9552,radius:20,straight:149,grade:.105},
+ neon:{name:'Neon Arena',sky:0x08091e,road:0x183a48,rail:0x42ead5,accent:0xff9552,radius:20,straight:149,grade:.105},
  nature:{name:'Doğa Yarışı',sky:0xb6d9dc,road:0xd7bb83,rail:0x705239,accent:0x788b62,radius:26,straight:135,grade:.105},
  ice:{name:'Buz Vadisi',sky:0x98c4da,road:0xb6d9e4,rail:0xe5fcff,accent:0x668cff,radius:23,straight:139,grade:.105},
  highway:{name:'Otoban',sky:0xaec7d6,road:0x4b4e50,rail:0x9ea6aa,accent:0xef701b,radius:28,straight:132,grade:.105},
@@ -101,7 +101,7 @@ export function obstacles(key='neon',seed=null){
      if(kind==='basalt')o.sides=6;
      bumpers.push(o);
    }
-   if(i%6===2)pads.push({id:i,s:s+5,l:lanes[3],halfWidth:1.05,halfLength:1.35,impulse:between(2.0,3.1)});
+   if(i%6===2)pads.push({id:i,s:s+5,l:lanes[3],halfWidth:1.05,halfLength:1.35,impulse:between(4.6,5.8)});
    if((key==='ice'||key==='nature'||key==='highway')&&i%4===1){
      const pit={s:s+4,l:lanes[3],length:2.65,r:1.55,depth:between(.22,.40)};
      pits.push(pit);

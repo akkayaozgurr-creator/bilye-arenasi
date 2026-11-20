@@ -24,7 +24,13 @@ try{
   await page.goto(base,navigation);await page.waitForFunction(()=>window.__arena?.state);
   await page.selectOption('#quality','low');
   await page.click('#auto'); // Capture lobby compositions without an automatic countdown.
-  for(const n of [1,3,9,32]){
+  await page.selectOption('#entryMode','comment');
+  await page.waitForFunction(()=>window.__arena.state.entryMode==='comment');
+  await page.fill('#demoName','Özgür ŞİĞ');await page.click('#gift');
+  await page.waitForFunction(()=>window.__arena.marbleCount===1);
+  await page.selectOption('#entryMode','gift');
+  await page.waitForFunction(()=>window.__arena.state.entryMode==='gift');
+  for(const n of [1,3,9,100]){
     await page.evaluate(async count=>{
       const {token}=await(await fetch('/config')).json();
       for(let i=window.__arena.marbleCount;i<count;i++){
@@ -40,7 +46,7 @@ try{
     await page.selectOption('#trackSelect',theme);await page.waitForFunction(key=>window.__arena.state.theme===key,theme);
     assert.equal(await page.locator('#trackSelect').inputValue(),theme);
   }
-  assert.equal(await page.evaluate(()=>new Set(window.__arena.state.active.map(p=>p.color)).size),32);
+  assert.equal(await page.evaluate(()=>new Set(window.__arena.state.active.map(p=>p.color)).size),100);
   const monitor=await browser.newPage({viewport:{width:270,height:480}});
   monitor.on('pageerror',e=>{errors.push(e.message);console.error('Broadcast:',e.message);});
   await monitor.goto(base+'/?broadcast=1',navigation);
@@ -55,9 +61,11 @@ try{
       await monitor.waitForFunction(([k,v])=>window.__arena?.state?.director[k]===v,[key,enabled],{polling:100,timeout:60000});
     }
   }
+  await page.selectOption('#camera','side');
+  await monitor.waitForFunction(()=>window.__arena.state.director.camera==='side');
   await monitor.close();
   await page.fill('#demoName','Özgür ŞİĞ');await page.click('#gift');await page.waitForTimeout(150);
-  assert.equal(await page.evaluate(()=>window.__arena.state.active.length),32);
+  assert.equal(await page.evaluate(()=>window.__arena.state.active.length),100);
   await page.fill('#demoName','<img src=x onerror=alert(1)>');await page.click('#gift');
   await page.waitForFunction(()=>window.__arena.state.queue.length===1);
   assert.equal(await page.locator('#stage img').count(),0);
@@ -70,13 +78,13 @@ try{
   assert.equal(await page.evaluate(()=>window.__arena.state.time),t);
   // Keep this round paused while another WebGL window starts on software renderers.
   await page.reload(navigation);await page.waitForFunction(()=>window.__arena?.state?.phase==='race');
-  assert.equal(await page.evaluate(()=>window.__arena.state.active.length),32);
+  assert.equal(await page.evaluate(()=>window.__arena.state.active.length),100);
   const out=await browser.newPage({viewport:{width:1080,height:1920}});
   out.on('pageerror',e=>errors.push(e.message));await out.goto(base+'/?broadcast=1',navigation);
-  await out.bringToFront();await out.waitForFunction(()=>window.__arena?.marbleCount===32,null,{polling:100,timeout:60000});await out.waitForTimeout(1500);
+  await out.bringToFront();await out.waitForFunction(()=>window.__arena?.marbleCount===100,null,{polling:100,timeout:60000});await out.waitForTimeout(1500);
   assert.equal(await out.locator('#desk').isVisible(),false);
   await out.screenshot({path:'test-results/broadcast-1080x1920.png'});
-  writeFileSync('test-results/validation.json',JSON.stringify({errors,marbles:32,viewport:[1080,1920],fps:await out.locator('#fps').textContent(),note:'Software-rendered CI FPS is not desktop hardware performance.'},null,2));
+  writeFileSync('test-results/validation.json',JSON.stringify({errors,marbles:100,viewport:[1080,1920],fps:await out.locator('#fps').textContent(),note:'Software-rendered CI FPS is not desktop hardware performance.'},null,2));
   await page.bringToFront();await page.click('#pause');await out.bringToFront();await out.waitForFunction(time=>window.__arena.state.time>time,t,{polling:100});
   assert.deepEqual(errors,[]);
 }finally{

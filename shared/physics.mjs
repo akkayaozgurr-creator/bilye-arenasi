@@ -1,9 +1,53 @@
 import * as C from 'cannon-es';
 import {RADIUS,world,frame,project,surface,obstacles,trackLength,height,grade} from './track.mjs';
+// Sweep exact AABBs along the long axis. Static road sections terminate the sweep
+// as soon as their near edge passes the current body's far edge.
+class CourseBroadphase extends C.SAPBroadphase {
+ collisionPairs(world,left,right){
+  if(this.dirty){this.sortList();this.dirty=false;}
+  const list=this.axisList;
+  for(let i=0;i<list.length;i++){
+   const a=list[i],end=a.aabb.upperBound.z;
+   for(let j=i+1;j<list.length;j++){
+    const b=list[j];
+    if(b.aabb.lowerBound.z>end)break;
+    if(this.needBroadphaseCollision(a,b)&&a.aabb.overlaps(b.aabb)){left.push(a);right.push(b);}
+   }
+  }
+ }
+}
+// The stock octree returns every triangle held by an overlapping node.
+// Cache local face bounds so the expensive sphere contact solver sees only
+// triangles whose bounds actually overlap the sphere's query box.
+class RoadMesh extends C.Trimesh {
+ constructor(vertices,indices){
+  super(vertices,indices);
+  this.faceBounds=new Float64Array(indices.length*2);
+  for(let i=0;i<indices.length;i+=3){
+   for(let axis=0;axis<3;axis++){
+    const a=this.vertices[3*indices[i]+axis],b=this.vertices[3*indices[i+1]+axis],c=this.vertices[3*indices[i+2]+axis];
+    this.faceBounds[i*2+axis]=Math.min(a,b,c);
+    this.faceBounds[i*2+3+axis]=Math.max(a,b,c);
+   }
+  }
+ }
+ getTrianglesInAABB(box,result){
+  const first=result.length;
+  super.getTrianglesInAABB(box,result);
+  const a=box.lowerBound,b=box.upperBound,f=this.faceBounds;
+  let keep=first;
+  for(let i=first;i<result.length;i++){
+   const k=result[i]*6;
+   if(f[k]<=b.x&&f[k+3]>=a.x&&f[k+1]<=b.y&&f[k+4]>=a.y&&f[k+2]<=b.z&&f[k+5]>=a.z)result[keep++]=result[i];
+  }
+  result.length=keep;
+  return result;
+ }
+}
 export class Physics {
  constructor(players,key='neon',time=0,seed=null){
   this.key=key;this.seed=seed;this.bodies=new Map();this.spinners=[];
-  this.world=new C.World({gravity:new C.Vec3(0,-9.81,0)});this.world.broadphase=new C.SAPBroadphase(this.world);this.world.solver.iterations=12;
+  this.world=new C.World({gravity:new C.Vec3(0,-9.81,0)});this.world.broadphase=new CourseBroadphase(this.world);this.world.broadphase.axisIndex=2;this.world.solver.iterations=12;
   const marble=new C.Material('marble'),ground=new C.Material('ground');
   this.world.addContactMaterial(new C.ContactMaterial(marble,ground,{friction:.19,restitution:.35}));
   this.world.addContactMaterial(new C.ContactMaterial(marble,marble,{friction:.08,restitution:.65}));
@@ -11,7 +55,7 @@ export class Physics {
   for(let start=0;start<mesh.indices.length;start+=192){
    const ids=mesh.indices.slice(start,start+192),origin=new C.Vec3(...mesh.vertices.slice(ids[0]*3,ids[0]*3+3)),verts=[],indices=[];
    for(const index of ids){verts.push(mesh.vertices[index*3]-origin.x,mesh.vertices[index*3+1]-origin.y,mesh.vertices[index*3+2]-origin.z);indices.push(indices.length);}
-   const road=new C.Body({mass:0,material:ground,position:origin});road.isTrack=true;road.addShape(new C.Trimesh(verts,indices));this.world.addBody(road);
+   const road=new C.Body({mass:0,material:ground,position:origin});road.isTrack=true;road.addShape(new RoadMesh(verts,indices));this.world.addBody(road);
   }
   const {bumpers,spinners,pads}=obstacles(key,seed);
   this.pads=pads;
@@ -59,14 +103,17 @@ export class Physics {
   for(const p of players){const b=this.bodies.get(p.id);if(!b)continue;
    const prevL=p.l,prev=p.s,pr=project(b.position,p.s,this.key);p.s=pr.s;p.l=pr.l;const f=frame(p.s,this.key);p.vs=b.velocity.x*f.tx+b.velocity.z*f.tz;p.vl=b.velocity.x*f.nx+b.velocity.z*f.nz;
    if(p.s>p.best+.15){p.best=p.s;p.stuck=0;}else p.stuck+=dt;
-   // Conveyor impulse is supplied at the physical contact patch, once per pad.
+   // Powered rolling strip supplies forward momentum and matching rolling spin once per contact.
    if(scoring&&p.finish===null&&grounded.has(b)){
     const pad=this.pads.find(z=>Math.abs(z.s-p.s)<=z.halfLength && Math.abs(z.l-p.l)<=z.halfWidth);
     if(pad && !p.usedPads?.includes(pad.id)){
      (p.usedPads??=[]).push(pad.id);
      const tangent=new C.Vec3(f.tx,-grade(this.key,this.seed),f.tz);
      tangent.normalize();
-     b.applyImpulse(tangent.scale(pad.impulse),new C.Vec3(0,-RADIUS,0));
+     const gain=tangent.scale(pad.impulse);
+     b.applyImpulse(gain);
+     const roll=new C.Vec3(0,1,0).cross(gain).scale(1/RADIUS);
+     b.angularVelocity.vadd(roll,b.angularVelocity);
      emit('boost',{id:p.id,name:p.name,pad:pad.id});
     }
    }

@@ -2,7 +2,7 @@ import * as THREE from '/vendor/three.module.js';
 import { randomStream } from '/shared/track.mjs';
 
 const textures=new Map(),loader=new THREE.TextureLoader();
-const aliases={neon:'metal',ice:'snow',lava:'stone',highway:'asphalt'};
+const aliases={neon:'deck',ice:'glacier',lava:'basalt',highway:'asphalt'};
 export function materialMap(key,channel='color'){
  const slug=aliases[key]||key, id=slug+'-'+channel;
  if(!textures.has(id)){
@@ -16,6 +16,7 @@ export function finishMaterial(m,key,scale=1){
  m.normalScale.setScalar(scale);m.needsUpdate=true;return m;
 }
 export function landscape(group,key,seed,length,point){
+ if(key==='neon')return;
  const rng=randomStream(seed,'scenery:'+key), nature=key==='nature';
  const terrain=new THREE.PlaneGeometry(500,500,70,70);
  terrain.rotateX(-Math.PI/2);

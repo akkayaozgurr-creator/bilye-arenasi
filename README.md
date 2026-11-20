@@ -1,4 +1,4 @@
-# Bilye Arenası
+# Yarış Arenası
 
 TikTok LIVE için dikey 3D bilye yarışı. Özgür Akkaya / OZ’ERA.
 
@@ -7,7 +7,7 @@ TikTok LIVE için dikey 3D bilye yarışı. Özgür Akkaya / OZ’ERA.
 1. [Actions](../../actions) bölümündeki son başarılı **Test ve Windows paketi** çalışmasını aç.
 2. **Artifacts → Bilye-Arenasi-Windows-x64** paketini indir ve ZIP'i tamamen klasöre çıkar.
 3. **BASLAT.bat** dosyasını aç. Tarayıcıda yayın masası açılır. Siyah motor penceresi açık kalmalıdır.
-4. **32 bilye ekle → Yarışı başlat** ile dene.
+4. **100 bilye ekle → Yarışı başlat** ile dene.
 5. Gerçek yayın için kendi TikTok kullanıcı adını yazıp **Canlıya bağlan** düğmesine bas. Bu işlem deneme katılımcılarını temizler.
 6. **Temiz yayın ekranını aç** ile yayın görünümünü aç. OBS tarayıcı kaynağı veya LIVE Studio pencere yakalama için **1080 × 1920** kullan.
 
@@ -20,14 +20,24 @@ npm start
 ~~~
 Adres: http://127.0.0.1:8787 — yayın: http://127.0.0.1:8787/?broadcast=1
 
+## 0.5 yayın masası
+
+**Katılım modu** menüsünde hediye veya “Hadi Yarışalım” yorumunu seç. Seçim anında gelen yeni olaylara uygulanır. Kayıtlı isimler yerini korur. Aynı kullanıcı bir bilyeyle yarışır. Yarış sırasında gelen yeni isimler sıraya alınır.
+
+**Kamera** menüsü hem önizlemeyi hem temiz yayını yönetir. Yan takip, parkur genel görünümü, önden takip, alçak takip ve tepeden takip dahil yedi sabit tercih vardır. Otomatik rejide lider geçişi yakın çekimi ayrı düğmeyle yönetilir. Yarış sonundaki üç basamak, finiş yapan ilk üç bilyenin rengini ve adını gösterir.
+
+Üst zaman tablosu öndeki iki bilyeyi sabit tutar ve diğerlerini gruplar halinde gösterir. Fark, o konumdan ilk bilyenin geçtiği andan beri geçen süredir. Başlangıçta yeterli ölçüm oluşuncaya dek çizgi görünür. Finişten sonra kesin dereceler kullanılır. Yayın masasında tüm zaman farkları açılabilir. Canlı hediye modunda her üç turda bir kısa katılım hatırlatması gösterilir.
+
+Önceki Windows paketini güncellerken motoru kapat. ZIP içeriğini mevcut oyun klasörüne çıkar. Oturum ve genel tablo `data` klasöründe saklanır.
+
 ## Kurallar
 
-- Bir tamamlanmış hediye olayı, bir yarışa katılım verir.
+- Varsayılan hediye modunda tamamlanmış bir hediye katılım verir. Yorum modunda katılmak için “Hadi Yarışalım” yazılır. Yayın masasındaki seçim canlıya taşınır ve yeniden açılışta hatırlanır.
 - Kullanıcı aynı anda yalnızca bir aktif veya sırada bekleyen bilyeye sahip olur.
 - Aynı kullanıcıdan ek hediyeler ikinci bilye veya hız avantajı yaratmaz; görsel teşekkür efekti verir.
-- Yorum / takip bilye oluşturmaz. Seri hediyenin son paketi işlenir.
+- Hediye modunda yorumlar katılım sağlamaz. Seri hediyenin son paketi işlenir.
 - Lobi 40 saniye; geri sayım 5 saniye. En az bir katılımcı olmadan başlamaz.
-- Kapasite 32. Fazlası kaybolmaz, sıralı sonraki turlara alınır.
+- Kapasite 100. Fazlası kaybolmaz, sıralı sonraki turlara alınır.
 - Geri sayım başladıktan sonraki yeni katılımcılar sonraki yarışa kaydedilir.
 - Her lobide sunucu yeni bir rastgele sayı üretir. Parkur ve başlangıç cepleri bu sayıyla oluşturulur ve oturumla birlikte saklanır. Aynı kadro tekrar yarıştığında yeni koşullarla başlar.
 - İlk 10 bilye finişe ulaşınca yarış biter. 10’dan az katılımcıda herkesin sonucu beklenir. Pistte kimse kalmazsa tur eldeki finiş dereceleriyle hemen kapanır. Parkurlar yaklaşık 2 dakika hedefiyle ayarlanır; çarpışmalar nedeniyle süre değişir. Olağan dışı sıkışmalara karşı 240 saniyelik üst sınır vardır. Bitiremeyenlere derece verilmez, **DNF** yazılır.
@@ -39,7 +49,7 @@ Adres: http://127.0.0.1:8787 — yayın: http://127.0.0.1:8787/?broadcast=1
 
 - Beş parkur bulunur. Doğada kütük, ağaç kütüğü, kaya ve çukur, buzda sivri kristal, buz bloğu ve oyuk, lavda bazalt ve çekiç, neonda ışıklı tampon ve kanat, otobanda trafik konisi, varil, beton bariyer ve yol çukuru bulunur. Her turda 122–140 engel ve zemine temasla çalışan hız bantları yerleştirilir.
 - Her aktif oyuncu farklı renk alır; tüm bilyelerin yarıçapı, kütlesi ve fizik parametreleri eşittir. Parlak cilalı mermer malzeme, geniş ışık yansımaları ve çok hafif doğal yüzey değişimi; beyaz kuşak kaldırıldı.
-- cannon-es 3D katı cisim motoru sunucuda 120 Hz çalışır: yerçekimi, sürtünme, açısal hız, yuvarlanma, sekme ve temas impulsları. Görünen zemin ve duvarlarla aynı üçgenler fizik motoruna verilir. Küre/engel ve küre/küre teması yalnız fiziksel kesişimde oluşur. Hız bandı yalnız üzerinde zemine temas eden bilyeye temas noktasından bir kez ileri itki verir. Bitiş zamanı çizgide kaydedilir, bilye çıkış koridorunda yuvarlanmaya devam eder. Kamera konum ve quaternion kayıtlarını kullanır. Bu sayısal bir simülasyondur; gerçek malzemeye ait laboratuvar ölçümü değildir.
+- cannon-es 3D katı cisim motoru sunucuda 120 Hz çalışır: yerçekimi, sürtünme, açısal hız, yuvarlanma, sekme ve temas impulsları. Görünen zemin ve duvarlarla aynı üçgenler fizik motoruna verilir. Küre/engel ve küre/küre teması yalnız fiziksel kesişimde oluşur. Hız bandı yalnız üzerinde zemine temas eden bilyeye bir kez ileri itki ve ileri yuvarlanmaya uygun açısal hız verir. Bitiş zamanı çizgide kaydedilir, bilye çıkış koridorunda yuvarlanmaya devam eder. Kamera konum ve quaternion kayıtlarını kullanır. Bu sayısal bir simülasyondur; gerçek malzemeye ait laboratuvar ölçümü değildir.
 - Işınlanma veya otomatik kurtarma yoktur. Düşen bilye DNF olur; sıkışan bilye temas kuvvetleriyle kurtulmayı bekler. Olağan dışı kilitlenmede 240 saniyelik yarış üst sınırı uygulanır.
 - İsim etiketleri lobide ve yarışta bilyelerin üzerinde, kameraya dönük görünür. Kadraj dışındaki veya etiket alanına sığmayan bilyeler ana sıralama / !bilyem üzerinden takip edilir.
 - Yayın masasında canlı lider geçişi yakın çekimi açılıp kapatılabilir. Ayar yayın pencerelerine iletilir.

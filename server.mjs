@@ -1,5 +1,6 @@
 import http from 'node:http';
-import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, mkdirSync, existsSync } from 'node:fs';
+import {writeFile,rename} from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
@@ -20,27 +21,42 @@ if(existsSync(saveFile)){
   catch{ console.error('Kayıt dosyası okunamıyor. Kaybı önlemek için başlatma durduruldu: '+saveFile);process.exit(1); }
 }
 let race=new Race(saved?.race), mode=saved?.mode || 'demo', username=saved?.username || '';
-const director={close:saved?.director?.close??true};
+const cameras=['auto','wide','overview','close','side','chase','front','drone'];
+const director={camera:cameras.includes(saved?.director?.camera)?saved.director.camera:'auto',close:saved?.director?.close??true};
 const scorebooks=new Map(saved?.scorebooks||[]);
 function freshSession(nextMode){
   scorebooks.set(mode,[...race.wins]);
-  race=new Race();
+  const entryMode=race.entryMode;race=new Race();race.entryMode=entryMode;
   race.wins=new Map(scorebooks.get(nextMode)||[]);race.updateStandings();
 }
 let connection={state:mode==='demo'?'demo':'offline',message:mode==='demo'?'Deneme modu · gerçek hediye kullanılmaz':'Kayıt geri yüklendi. Canlı bağlantıyı yeniden başlat.'};
 let stopLive=null, busy=false, storageError=false;
+let writing=null,dirty=false;
 function persist(){
-  try{writeFileSync(saveFile+'.tmp',JSON.stringify({mode,username,director,scorebooks:[...scorebooks],race:race.save()}));renameSync(saveFile+'.tmp',saveFile);storageError=false;}
-  catch{storageError=true;race.paused=true;connection={state:'error',message:'Kayıt yazılamadı. Yarış duraklatıldı; disk alanını kontrol et.'};}
+  dirty=true;
+  if(!writing)writing=(async()=>{
+    do{
+      dirty=false;
+      try{
+        const data=JSON.stringify({mode,username,director,scorebooks:[...scorebooks],race:race.save()});
+        await writeFile(saveFile+'.tmp',data);await rename(saveFile+'.tmp',saveFile);storageError=false;
+      }catch{
+        storageError=true;race.paused=true;connection={state:'error',message:'Kayıt yazılamadı. Yarış duraklatıldı. Disk alanını kontrol et.'};
+        break;
+      }
+    }while(dirty);
+  })().finally(()=>{writing=null;});
+  return writing;
 }
-function snapshot(){return {...race.snapshot(),mode,username,connection,storageError,director};}
+function snapshot(){return {...race.snapshot(),serverMs:performance.now(),mode,username,connection,storageError,director};}
 function broadcast(){
+  if(!wss.clients.size)return;
   const message=JSON.stringify(snapshot());
   for(const c of wss.clients) if(c.readyState===WebSocket.OPEN && c.bufferedAmount<1000000)c.send(message);
 }
 const mime={'.webp':'image/webp','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8'};
 const routes={
-  '/':'public/index.html','/app.js':'public/app.js','/course-art.js':'public/course-art.js','/materials.js':'public/materials.js','/style.css':'public/style.css',
+  '/':'public/index.html','/app.js':'public/app.js','/course-art.js':'public/course-art.js','/materials.js':'public/materials.js','/scenery.js':'public/scenery.js','/style.css':'public/style.css',
   '/shared/track.mjs':'shared/track.mjs',
   '/vendor/three.module.js':'node_modules/three/build/three.module.js',
   '/vendor/three.core.js':'node_modules/three/build/three.core.js'
@@ -58,7 +74,7 @@ const server=http.createServer(async(req,res)=>{
     try{
       for await(const chunk of req){body+=chunk;if(body.length>4096)throw new Error('İstek çok büyük');}
       const command=JSON.parse(body);await control(command);
-      res.setHeader('Content-Type','application/json');res.end(JSON.stringify({ok:true}));persist();broadcast();
+      await persist();res.setHeader('Content-Type','application/json');res.end(JSON.stringify({ok:true}));broadcast();
     }catch(e){res.writeHead(400,{'Content-Type':'application/json'});res.end(JSON.stringify({error:clean(e.message,180)}));}
     return;
   }
@@ -69,7 +85,7 @@ const server=http.createServer(async(req,res)=>{
     res.setHeader('Content-Type','text/csv; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="bilye-sonuclar.csv"');
     res.end('\uFEFF'+rows.map(r=>r.map(quote).join(',')).join('\r\n'));return;
   }
-  const path=/^\/textures\/[a-z]+-(?:color|normal|rough)\.webp$/.test(url.pathname)?'public'+url.pathname:routes[url.pathname];
+  const path=/^\/textures\/[a-z]+-(?:color|normal|rough|glow)\.webp$/.test(url.pathname)?'public'+url.pathname:routes[url.pathname];
   if(req.method!=='GET'||!path){res.writeHead(404);res.end('Bulunamadı');return;}
   try{const data=readFileSync(join(root,path));res.setHeader('Content-Type',mime[path.slice(path.lastIndexOf('.'))]||'application/octet-stream');res.end(data);}
   catch{res.writeHead(404);res.end('Dosya bulunamadı; npm install çalıştırın.');}
@@ -81,13 +97,24 @@ server.on('upgrade',(req,socket,head)=>{
   wss.handleUpgrade(req,socket,head,c=>{wss.emit('connection',c,req);c.send(JSON.stringify(snapshot()));});
 });
 async function control(c){
-  if(c.action==='demoGift'){
+  if(c.action==='entryMode'){
+    if(!['gift','comment'].includes(c.value))throw new Error('Geçersiz katılım modu.');
+    race.entryMode=c.value;
+  }else if(c.action==='camera'){
+    if(!cameras.includes(c.value))throw new Error('Geçersiz kamera.');
+    director.camera=c.value;
+  }else if(c.action==='demoGift'||c.action==='demoComment'){
     if(mode!=='demo')throw new Error('Canlı modda sahte hediye gönderilemez.');
-    const name=clean(c.name||'Deneme',48);race.gift({id:'demo:'+name.toLowerCase(),name},'demo:'+randomBytes(8).toString('hex'));
+    const name=clean(c.name||'Deneme',48),user={id:'demo:'+name.toLocaleLowerCase('tr'),name};
+    if(c.action==='demoGift')race.gift(user,'demo:'+randomBytes(8).toString('hex'));
+    else race.chat(user,c.text);
   }else if(c.action==='demoFill'){
     if(mode!=='demo')throw new Error('Canlı modda deneme kapalı.');
     const names=['Özgür','Ada','Deniz','Ece','Mert','Selin','Arda','İpek','Can','Duru','Efe','Maya','Bora','Ela','Ali','Lina','Sarp','Derin','Yağmur','Umut','Defne','Ozan','Asya','Eren','Nil','Kaan','İdil','Cem','Lale','Doruk','İrem','Barış'];
-    for(const name of names)race.gift({id:'demo:'+name.toLowerCase(),name},'demo:'+randomBytes(8).toString('hex'));
+    for(let i=0;i<race.capacity;i++){
+      const name=names[i]||'Yarışçı '+(i+1),user={id:'demo:'+name.toLocaleLowerCase('tr'),name};
+      if(race.entryMode==='gift')race.gift(user);else race.chat(user,'Hadi Yarışalım');
+    }
   }else if(c.action==='start'){if(!race.start())throw new Error('Lobide en az bir katılımcı gerekli.');}
   else if(c.action==='track'){if(!race.selectTrack(c.theme))throw new Error('Parkur yalnızca lobide değiştirilebilir.');}
   else if(c.action==='director'){
@@ -110,8 +137,8 @@ async function control(c){
       if(mode==='demo')freshSession('live'); // The connect button explicitly warns that it clears demo data.
       mode='live';username=name;persist();
       stopLive=await connectLive(name,{
-        gift(g){race.gift(g.user,g.eventId);persist();broadcast();},
-        chat(u,text){race.chat(u,text);},
+        gift(g){if(race.gift(g.user,g.eventId).status!=='ignored')persist();},
+        chat(u,text,eventId){const result=race.chat(u,text,eventId);if(result && result.status!=='duplicate')persist();},
         like(n){race.likes+=n;},
         status(state,message){connection={state,message};broadcast();}
       });
@@ -130,7 +157,7 @@ const interval=setInterval(()=>{
   if(++ticks%2===0)broadcast();
   if(ticks%60===0)persist();
 },1000/60);
-server.listen(port,'127.0.0.1',()=>console.log('\nBilye Arenası: '+origin+'\nYayın: '+origin+'/?broadcast=1\nKapatmak için Ctrl+C.\n'));
+server.listen(port,'127.0.0.1',()=>console.log('\nYarış Arenası: '+origin+'\nYayın: '+origin+'/?broadcast=1\nKapatmak için Ctrl+C.\n'));
 server.on('error',e=>{console.error('Başlatılamadı: '+e.message);process.exit(1);});
-function stop(){persist();stopLive?.();clearInterval(interval);wss.close();server.close();process.exit(0);}
+async function stop(){stopLive?.();clearInterval(interval);wss.close();server.close();await persist();process.exit(storageError?1:0);}
 process.on('SIGINT',stop);process.on('SIGTERM',stop);
