@@ -30,6 +30,8 @@ function freshSession(nextMode){
   race.wins=new Map(scorebooks.get(nextMode)||[]);race.updateStandings();
 }
 let connection={state:mode==='demo'?'demo':'offline',message:mode==='demo'?'Deneme modu · gerçek hediye kullanılmaz':'Kayıt geri yüklendi. Canlı bağlantıyı yeniden başlat.'};
+let liveCommentCount=0;
+let lastEntryNotice='';
 let stopLive=null, busy=false, storageError=false;
 let writing=null,dirty=false;
 function persist(){
@@ -48,7 +50,7 @@ function persist(){
   })().finally(()=>{writing=null;});
   return writing;
 }
-function snapshot(){return {...race.snapshot(),serverMs:performance.now(),mode,username,connection,storageError,director};}
+function snapshot(){return {...race.snapshot(),serverMs:performance.now(),mode,username,connection,liveCommentCount,lastEntryNotice,storageError,director};}
 function broadcast(){
   if(!wss.clients.size)return;
   const message=JSON.stringify(snapshot());
@@ -135,10 +137,20 @@ async function control(c){
     try{
       stopLive?.();stopLive=null;
       if(mode==='demo')freshSession('live'); // The connect button explicitly warns that it clears demo data.
-      mode='live';username=name;persist();
+      mode='live';username=name;liveCommentCount=0;lastEntryNotice='';persist();
       stopLive=await connectLive(name,{
         gift(g){if(race.gift(g.user,g.eventId).status!=='ignored')persist();},
-        chat(u,text,eventId){const result=race.chat(u,text,eventId);if(result && result.status!=='duplicate')persist();},
+        chat(u,text,eventId){
+          liveCommentCount++;
+          const result=race.chat(u,text,eventId);
+          if(!result || result.status==='duplicate')return;
+          const notices={
+            joined:'bu yarışa katıldı', queued:result.targetRound+'. yarışın sırasına alındı',
+            existing:'zaten kayıtlı', ignored:'katılamadı (hediye modu açık)', invalid:'katılamadı (kullanıcı bilgisi eksik)'
+          };
+          lastEntryNotice=(u?.name?'@'+u.name:'İzleyici')+' '+notices[result.status]+'.';
+          if(['joined','queued','existing'].includes(result.status))persist();
+        },
         like(n){race.likes+=n;},
         status(state,message){connection={state,message};broadcast();}
       });

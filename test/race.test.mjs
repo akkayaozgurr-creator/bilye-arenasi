@@ -154,7 +154,7 @@ test('entry mode survives restarts, shares the 100-seat queue and rejects the ot
  assert.equal(race.entryMode,'gift');race.chat(user(),'Hadi Yarışalım');assert.equal(race.active.length,0);
  race.entryMode='comment';
  assert.equal(race.gift(user(),'g').status,'ignored');
- race.chat(user(),'Hadi Yarışalım!');assert.equal(race.active.length,0);
+ race.chat(user(),'Bence hadi yarışalım!');assert.equal(race.active.length,0);
  assert.equal(race.chat(user(),'  Hadi   Yarışalım  ','m1').status,'joined');
  assert.equal(race.chat(user(),'Hadi Yarışalım','m2').status,'existing');
  const copy=new Race(JSON.parse(JSON.stringify(race.save())));

@@ -123,7 +123,10 @@ export class Race {
   }
   chat(user, comment,eventId) {
     const id = clean(user?.id, 96), text = clean(comment).toLocaleLowerCase('tr');
-    if(this.entryMode==='comment' && String(comment??'').normalize('NFKC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('tr')==='hadi yarışalım'){
+    const phrase = String(comment ?? '').normalize('NFKD').toLowerCase()
+      .replace(/[\p{M}\p{Cf}]/gu, '').replaceAll('ı', 'i').trim();
+    if (/^[\p{P}\p{S}\s]*hadi\s+yarisalim[\p{P}\p{S}\s]*$/u.test(phrase)) {
+      if (this.entryMode !== 'comment') return {status:'ignored'};
       return this.admit(user,eventId);
     }
     if (text === '!bilyem') {
