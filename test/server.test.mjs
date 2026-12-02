@@ -22,8 +22,8 @@ test('HTTP controls reject foreign origins and bad tokens; state survives restar
     const post=(origin,t,data)=>fetch(base+'/control',{method:'POST',headers:{Origin:origin,'X-Arena-Token':t,'Content-Type':'application/json'},body:JSON.stringify(data)});
     assert.equal((await post('http://evil.test',token,{action:'demoFill'})).status,403);
     assert.equal((await post(base,'wrong',{action:'demoFill'})).status,403);
-    assert.equal((await post(base,token,{action:'demoGift',name:'İpek'})).status,200);
-    assert.equal((await post(base,token,{action:'demoGift',name:'İpek'})).status,200);
+    assert.equal((await post(base,token,{action:'demoLike',name:'İpek'})).status,200);
+    assert.equal((await post(base,token,{action:'demoLike',name:'İpek'})).status,200);
     const ws=new WebSocket(base.replace('http','ws')+'/stream?token='+token,{origin:base});
     const[data]=await once(ws,'message');assert.equal(JSON.parse(String(data)).active.length,1);ws.close();
     await stop();token=await boot();

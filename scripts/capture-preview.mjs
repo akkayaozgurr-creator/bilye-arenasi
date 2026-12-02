@@ -12,7 +12,7 @@ try{
  for(const shot of ['neon','ice','lava','podium']){
   const key=shot==='podium'?'neon':shot;
   const race=new Race();race.seed=8621;race.selectTrack(key);
-  for(const name of ['Ada','Deniz','İpek','Bora','Eylül','Mert','Lina','Özgür','Arda','Nil','Can','Ela'])race.gift({id:name,name},name);
+  for(const name of ['Ada','Deniz','İpek','Bora','Eylül','Mert','Lina','Özgür','Arda','Nil','Can','Ela'])race.admit({id:name,name},name);
   race.begin();
   while(race.rank()[0].s<45)race.step(1/120);
   if(shot==='podium')while(race.phase==='race')race.step(1/120);

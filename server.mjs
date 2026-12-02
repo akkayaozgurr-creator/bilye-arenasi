@@ -100,22 +100,25 @@ server.on('upgrade',(req,socket,head)=>{
 });
 async function control(c){
   if(c.action==='entryMode'){
-    if(!['gift','comment'].includes(c.value))throw new Error('Geçersiz katılım modu.');
+    if(!['like','gift','comment'].includes(c.value))throw new Error('Geçersiz katılım modu.');
     race.entryMode=c.value;
   }else if(c.action==='camera'){
     if(!cameras.includes(c.value))throw new Error('Geçersiz kamera.');
     director.camera=c.value;
-  }else if(c.action==='demoGift'||c.action==='demoComment'){
-    if(mode!=='demo')throw new Error('Canlı modda sahte hediye gönderilemez.');
+  }else if(['demoLike','demoGift','demoComment'].includes(c.action)){
+    if(mode!=='demo')throw new Error('Deneme işlemleri yalnızca deneme modunda kullanılabilir.');
     const name=clean(c.name||'Deneme',48),user={id:'demo:'+name.toLocaleLowerCase('tr'),name};
     if(c.action==='demoGift')race.gift(user,'demo:'+randomBytes(8).toString('hex'));
+    else if(c.action==='demoLike')race.like(user,1);
     else race.chat(user,c.text);
   }else if(c.action==='demoFill'){
     if(mode!=='demo')throw new Error('Canlı modda deneme kapalı.');
     const names=['Özgür','Ada','Deniz','Ece','Mert','Selin','Arda','İpek','Can','Duru','Efe','Maya','Bora','Ela','Ali','Lina','Sarp','Derin','Yağmur','Umut','Defne','Ozan','Asya','Eren','Nil','Kaan','İdil','Cem','Lale','Doruk','İrem','Barış'];
     for(let i=0;i<race.capacity;i++){
       const name=names[i]||'Yarışçı '+(i+1),user={id:'demo:'+name.toLocaleLowerCase('tr'),name};
-      if(race.entryMode==='gift')race.gift(user);else race.chat(user,'Hadi Yarışalım');
+      if(race.entryMode==='like')race.like(user,1);
+      else if(race.entryMode==='gift')race.gift(user);
+      else race.chat(user,'Hadi Yarışalım');
     }
   }else if(c.action==='start'){if(!race.start())throw new Error('Lobide en az bir katılımcı gerekli.');}
   else if(c.action==='track'){if(!race.selectTrack(c.theme))throw new Error('Parkur yalnızca lobide değiştirilebilir.');}
@@ -146,12 +149,18 @@ async function control(c){
           if(!result || result.status==='duplicate')return;
           const notices={
             joined:'bu yarışa katıldı', queued:result.targetRound+'. yarışın sırasına alındı',
-            existing:'zaten kayıtlı', ignored:'katılamadı (hediye modu açık)', invalid:'katılamadı (kullanıcı bilgisi eksik)'
+            existing:'zaten kayıtlı', ignored:'katılamadı (yorumla katılım kapalı)', invalid:'katılamadı (kullanıcı bilgisi eksik)'
           };
           lastEntryNotice=(u?.name?'@'+u.name:'İzleyici')+' '+notices[result.status]+'.';
           if(['joined','queued','existing'].includes(result.status))persist();
         },
-        like(n){race.likes+=n;},
+        like(user,count,eventId){
+          const result=race.like(user,count,eventId);
+          if(result.status==='joined' || result.status==='queued'){
+            lastEntryNotice='@'+user.name+(result.status==='joined'?' beğeniyle yarışa katıldı.':' beğeniyle '+result.targetRound+'. yarışın sırasına alındı.');
+            persist();
+          }
+        },
         status(state,message){connection={state,message};broadcast();}
       });
     }finally{busy=false;}

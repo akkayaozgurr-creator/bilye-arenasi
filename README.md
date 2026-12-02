@@ -20,19 +20,20 @@ npm start
 ~~~
 Adres: http://127.0.0.1:8787 — yayın: http://127.0.0.1:8787/?broadcast=1
 
-## 0.5 yayın masası
+## 0.6 yayın masası
 
-**Katılım modu** menüsünde hediye veya “Hadi Yarışalım” yorumunu seç. Seçim anında gelen yeni olaylara uygulanır. Kayıtlı isimler yerini korur. Aynı kullanıcı bir bilyeyle yarışır. Yarış sırasında gelen yeni isimler sıraya alınır.
+**Katılım modu** menüsünde beğeni, hediye veya “Hadi Yarışalım” yorumunu seç. Seçim anında gelen yeni olaylara uygulanır. Kayıtlı isimler yerini korur. Aynı kullanıcı bir bilyeyle yarışır. Yarış sırasında gelen yeni isimler sıraya alınır.
 
 **Kamera** menüsü hem önizlemeyi hem temiz yayını yönetir. Yan takip, parkur genel görünümü, önden takip, alçak takip ve tepeden takip dahil yedi sabit tercih vardır. Otomatik rejide lider geçişi yakın çekimi ayrı düğmeyle yönetilir. Yarış sonundaki üç basamak, finiş yapan ilk üç bilyenin rengini ve adını gösterir.
 
-Üst zaman tablosu öndeki iki bilyeyi sabit tutar ve diğerlerini gruplar halinde gösterir. Fark, o konumdan ilk bilyenin geçtiği andan beri geçen süredir. Başlangıçta yeterli ölçüm oluşuncaya dek çizgi görünür. Finişten sonra kesin dereceler kullanılır. Yayın masasında tüm zaman farkları açılabilir. Canlı hediye modunda her üç turda bir kısa katılım hatırlatması gösterilir.
+Üst zaman tablosu öndeki iki bilyeyi sabit tutar ve diğerlerini gruplar halinde gösterir. Fark, o konumdan ilk bilyenin geçtiği andan beri geçen süredir. Başlangıçta yeterli ölçüm oluşuncaya dek çizgi görünür. Finişten sonra kesin dereceler kullanılır. Yayın masasında tüm zaman farkları açılabilir. Canlı beğeni ve hediye modlarında her üç turda bir kısa katılım hatırlatması gösterilir.
 
 Önceki Windows paketini güncellerken motoru kapat. ZIP içeriğini mevcut oyun klasörüne çıkar. Oturum ve genel tablo `data` klasöründe saklanır.
 
 ## Kurallar
 
-- Varsayılan hediye modunda tamamlanmış bir hediye katılım verir. Yorum modunda katılmak için “Hadi Yarışalım” yazılır. Yayın masasındaki seçim canlıya taşınır ve yeniden açılışta hatırlanır.
+- Varsayılan beğeni modunda TikTok’tan kullanıcı bilgisiyle gelen ilk beğeni bir bilye verir. Aynı izleyicinin ek beğenileri yeni bilye vermez. Yalnızca toplam beğeniyi bildiren olaylar oyuncu eklemez.
+- Hediye modunda tamamlanmış bir hediye katılım verir. Yorum modunda katılmak için “Hadi Yarışalım” yazılır. Yayın masasındaki seçim canlıya taşınır ve yeniden açılışta hatırlanır.
 - Kullanıcı aynı anda yalnızca bir aktif veya sırada bekleyen bilyeye sahip olur.
 - Aynı kullanıcıdan ek hediyeler ikinci bilye veya hız avantajı yaratmaz; görsel teşekkür efekti verir.
 - Hediye modunda yorumlar katılım sağlamaz. Seri hediyenin son paketi işlenir.

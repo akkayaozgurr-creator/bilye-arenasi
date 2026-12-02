@@ -17,7 +17,7 @@ export class Race {
         if (saved[k] !== undefined) this[k] = saved[k];
       }
     }
-    this.entryMode=saved?.entryMode==='comment'?'comment':'gift';
+    this.entryMode = saved?.entryModeVersion === 2 && ['like','gift','comment'].includes(saved.entryMode) ? saved.entryMode : 'like';
     this.splits=saved?.splits||[];
     this.front=saved?.front??Math.max(0,...this.active.map(p=>p.s));
     this.frontTime=saved?.frontTime??this.time;
@@ -44,9 +44,16 @@ export class Race {
     this.events = this.events.slice(-30);
   }
   save() {
-    const data = { version: 1, entryMode:this.entryMode, splits:this.splits, front:this.front, frontTime:this.frontTime, layoutVersion:4, coastTime:this.coastTime||0, wins:[...this.wins] };
+    const data = { version: 1, entryModeVersion:2, entryMode:this.entryMode, splits:this.splits, front:this.front, frontTime:this.frontTime, layoutVersion:4, coastTime:this.coastTime||0, wins:[...this.wins] };
     for (const k of ['seed','round','phase','remaining','time','active','queue','results','history','theme','votes','voteUsers','seen','leader','candidate','candidateTime','lastLead','seq','paused','auto','likes','nextOrder']) data[k] = this[k];
     return data;
+  }
+  like(user, count, eventId) {
+    if (!Number.isSafeInteger(count) || count <= 0) return {status:'ignored'};
+    const result = this.entryMode === 'like' && user?.id
+      ? this.admit(user,eventId) : {status:'ignored'};
+    if (result.status !== 'duplicate') this.likes += count;
+    return result;
   }
   gift(user,eventId) {
     if(this.entryMode!=='gift')return {status:'ignored'};

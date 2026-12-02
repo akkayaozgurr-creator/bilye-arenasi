@@ -4,7 +4,7 @@ mkdirSync('test-results',{recursive:true});
 const stats=[];
 for(const theme of ['neon','nature','ice','lava']){
  const r=new Race();r.selectTrack(theme);
- for(let i=0;i<32;i++)r.gift({id:'g'+i,name:'Oyuncu '+i},'e'+i);
+ for(let i=0;i<32;i++)r.admit({id:'g'+i,name:'Oyuncu '+i},'e'+i);
  r.begin();let captured=false;
  for(let i=0;i<28801&&r.phase==='race';i++){
   r.step(1/120);

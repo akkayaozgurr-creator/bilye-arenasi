@@ -5,8 +5,13 @@ import {Physics} from '../shared/physics.mjs';
 import {world,trackLength,frame} from '../shared/track.mjs';
 import { normalizeGift } from '../lib/tiktok.mjs';
 const user=(id='u1')=>({id,name:'İpek '+id});
+function giftRace(){
+  const race=new Race();
+  race.entryMode='gift';
+  return race;
+}
 test('one marble per user, repeated gifts and packet retransmissions',()=>{
-  const r=new Race();
+  const r=giftRace();
   assert.equal(r.gift(user(),'a').status,'joined');
   assert.equal(r.gift(user(),'a').status,'duplicate');
   assert.equal(r.gift(user(),'b').status,'existing');
@@ -23,7 +28,7 @@ test('gift series only admits on confirmed completion; legacy and nested payload
   assert.equal(normalizeGift({uniqueId:'ada',gift:{type:1}}),null);
 });
 test('countdown locks roster; active users cannot also queue; overflow is retained',()=>{
-  const r=new Race();
+  const r=giftRace();
   for(let i=0;i<101;i++)r.gift(user('u'+i),'event'+i);
   assert.equal(r.active.length,100);assert.equal(r.queue.length,1);
   r.start();
@@ -32,11 +37,11 @@ test('countdown locks roster; active users cannot also queue; overflow is retain
   assert.equal(r.queue.length,2);
 });
 test('comments and votes never create marbles; one vote per user',()=>{
-  const r=new Race();r.chat(user(),'hello');r.chat(user(),'!lav');r.chat(user(),'!buz');
+  const r=giftRace();r.chat(user(),'hello');r.chat(user(),'!lav');r.chat(user(),'!buz');
   assert.equal(r.active.length,0);assert.equal(r.votes.lava,0);assert.equal(r.votes.ice,1);
 });
 test('saved admission dedup and exact race state survive restart',()=>{
-  const r=new Race();r.gift(user(),'same');r.start();r.begin();for(let i=0;i<600;i++)r.step(1/120);
+  const r=giftRace();r.gift(user(),'same');r.start();r.begin();for(let i=0;i<600;i++)r.step(1/120);
   const copy=new Race(JSON.parse(JSON.stringify(r.save())));
   assert.equal(copy.gift(user(),'same').status,'duplicate');
   assert.deepEqual(copy.active,r.active);assert.equal(copy.time,r.time);
@@ -44,7 +49,7 @@ test('saved admission dedup and exact race state survive restart',()=>{
   for(let i=0;i<r.active.length;i++){assert.ok(Math.abs(copy.active[i].s-r.active[i].s)<.05);assert.ok(Math.abs(copy.active[i].l-r.active[i].l)<.05);}
 });
 test('extra gifts do not change physical state or grid',()=>{
-  const a=new Race(),b=new Race();b.seed=a.seed;
+  const a=giftRace(),b=giftRace();b.seed=a.seed;
   for(let i=0;i<9;i++){a.gift(user('u'+i),'a'+i);b.gift(user('u'+i),'a'+i);}
   for(let i=0;i<100;i++)a.gift(user('u3'),'bonus'+i);
   a.start();a.begin();b.start();b.begin();
@@ -52,7 +57,7 @@ test('extra gifts do not change physical state or grid',()=>{
   assert.deepEqual(a.active,b.active);
 });
 test('3D sphere collisions exchange momentum; a separated lane passes untouched',()=>{
- const r=new Race();for(const id of ['a','b','c'])r.gift(user(id),id);r.begin();
+ const r=giftRace();for(const id of ['a','b','c'])r.gift(user(id),id);r.begin();
  // Isolate sphere-to-sphere impulses on the unobstructed start straight.
  const [a,b,c]=r.active;for(const [p,l,v]of [[a,-.4,2],[b,.4,-2],[c,4,0]]){const body=r.physics.bodies.get(p.id),pos=world(17,l,.4,r.theme,r.seed);body.position.set(pos.x,pos.y,pos.z);body.velocity.set(v,0,0);p.s=17;p.l=l;}
  for(let i=0;i<10;i++)r.step(1/120);
@@ -65,27 +70,27 @@ test('obstacles only deflect contacting marbles',()=>{
  assert.ok(players[1].s>players[0].s+1,'clear lane keeps its momentum');
 });
 test('all 100 players have distinct colors, including after queue promotion',()=>{
- const r=new Race();for(let i=0;i<200;i++)r.gift(user('u'+i),'e'+i);
+ const r=giftRace();for(let i=0;i<200;i++)r.gift(user('u'+i),'e'+i);
  assert.equal(new Set(r.active.map(p=>p.color)).size,100);r.begin();r.end();r.next();assert.equal(new Set(r.active.map(p=>p.color)).size,100);
 });
 test('real U turns reverse heading; tracks have different geometry',()=>{
  assert.ok(frame(0).tz<0);assert.ok(frame(260).tz>0);assert.notEqual(trackLength('neon'),trackLength('nature'));
 });
 test('tenth finisher ends race; fewer than ten waits for all',()=>{
- for(const n of [3,32]){const r=new Race();for(let i=0;i<n;i++)r.gift(user('u'+i),'e'+i);r.begin();
+ for(const n of [3,32]){const r=giftRace();for(let i=0;i<n;i++)r.gift(user('u'+i),'e'+i);r.begin();
  for(const p of r.active.slice(0,Math.min(10,n)-1))p.finish=1;r.step(1/120);assert.equal(r.phase,'race');
  r.active[Math.min(10,n)-1].finish=2;r.step(1/120);assert.equal(r.phase,'results');assert.equal(r.results.filter(p=>p.place!==null).length,Math.min(10,n));}
 });
 test('pause freezes physics, elapsed time and countdown',()=>{
-  const r=new Race();r.gift(user(),'1');r.start();r.paused=true;const before=JSON.stringify(r.save());r.step(1);assert.equal(JSON.stringify(r.save()),before);
+  const r=giftRace();r.gift(user(),'1');r.start();r.paused=true;const before=JSON.stringify(r.save());r.step(1);assert.equal(JSON.stringify(r.save()),before);
 });
 test('new round promotes pending participants exactly once and applies vote',()=>{
-  const r=new Race();r.gift(user(),'1');r.start();r.begin();r.gift(user('next'),'2');r.chat(user(),'!lav');r.end();r.next();
+  const r=giftRace();r.gift(user(),'1');r.start();r.begin();r.gift(user('next'),'2');r.chat(user(),'!lav');r.end();r.next();
   assert.equal(r.round,2);assert.equal(r.active[0].id,'next');assert.equal(r.queue.length,0);assert.equal(r.theme,'lava');
   assert.equal(r.gift(user(),'3').status,'joined');assert.equal(r.active.length,2);
 });
 for(const n of [1,3,9,32])test(n+' marbles finish or time out with finite physics and valid results',()=>{
-  const r=new Race();r.seed=425;for(let i=0;i<n;i++)r.gift(user('test'+i),'g'+i);r.start();
+  const r=giftRace();r.seed=425;for(let i=0;i<n;i++)r.gift(user('test'+i),'g'+i);r.start();
   let steps=0;while(r.phase!=='results'&&steps++<30000)r.step(1/120);
   assert.equal(r.phase,'results');assert.equal(r.results.length,n);
   assert.ok(r.results.some(p=>p.finish!==null)||r.active.every(p=>p.dnf));
@@ -95,18 +100,18 @@ for(const n of [1,3,9,32])test(n+' marbles finish or time out with finite physic
   const finishers=r.results.filter(p=>p.finish!==null);for(let i=1;i<finishers.length;i++)assert.ok(finishers[i].finish>=finishers[i-1].finish);
 });
 
-test('legacy race upgrade retains all participants and resets old finishes',()=>{const r=new Race();r.gift(user(),'1');const save=r.save();save.phase='race';save.active[0].finish=10;const restored=new Race(save);assert.equal(restored.phase,'lobby');assert.equal(restored.active.length,1);assert.equal(restored.active[0].finish,null);});
+test('legacy race upgrade retains all participants and resets old finishes',()=>{const r=giftRace();r.gift(user(),'1');const save=r.save();save.phase='race';save.active[0].finish=10;const restored=new Race(save);assert.equal(restored.phase,'lobby');assert.equal(restored.active.length,1);assert.equal(restored.active[0].finish,null);});
 
 test('fallen marbles retire without teleporting or receiving a speed boost',()=>{
- const r=new Race();r.gift(user(),'1');r.begin();const p=r.active[0],b=r.physics.bodies.get(p.id);b.position.y=-100;r.step(1/120);assert.equal(p.dnf,true);assert.ok(p.pos.y< -99);assert.equal(p.finish,null);assert.equal(r.physics.bodies.has(p.id),false);assert.equal(r.phase,'results');assert.equal(r.results[0].place,null);
+ const r=giftRace();r.gift(user(),'1');r.begin();const p=r.active[0],b=r.physics.bodies.get(p.id);b.position.y=-100;r.step(1/120);assert.equal(p.dnf,true);assert.ok(p.pos.y< -99);assert.equal(p.finish,null);assert.equal(r.physics.bodies.has(p.id),false);assert.equal(r.phase,'results');assert.equal(r.results[0].place,null);
 });
 
 test('restoring a round keeps the course and grid, starting a new one changes them',()=>{
- const r=new Race();
+ const r=giftRace();
  for(let i=0;i<32;i++)r.gift(user('p'+i),'g'+i);
  r.seed=721;const copy=new Race(JSON.parse(JSON.stringify(r.save())));
  r.begin();copy.begin();assert.deepEqual(copy.active,r.active);
- const other=new Race();other.seed=952;
+ const other=giftRace();other.seed=952;
  for(let i=0;i<32;i++)other.gift(user('p'+i),'g'+i);other.begin();
  assert.notDeepEqual(other.active.map(p=>[p.s,p.l]),r.active.map(p=>[p.s,p.l]));
  const roundSeed=r.seed;r.end();r.next();assert.notEqual(r.seed,roundSeed);
@@ -130,7 +135,7 @@ test('a finisher rolls beyond the timing line while the recorded finish time sta
 });
 
 test('overall standings count actual wins once and survive restarts beyond the history window',()=>{
- const r=new Race();
+ const r=giftRace();
  for(let i=0;i<105;i++){
   const id=i%4===0?'bir':'iki'; r.active=[{id,name:id,order:0,startRank:1,finish:i===0?null:12}];
   r.phase='race';r.end();r.end();
@@ -150,7 +155,7 @@ test('new courses have dense physical obstacles and a broad timing line',async()
 });
 
 test('entry mode survives restarts, shares the 100-seat queue and rejects the other trigger',()=>{
- const race=new Race();
+ const race=giftRace();
  assert.equal(race.entryMode,'gift');race.chat(user(),'Hadi Yarışalım');assert.equal(race.active.length,0);
  race.entryMode='comment';
  assert.equal(race.gift(user(),'g').status,'ignored');
@@ -165,7 +170,7 @@ test('entry mode survives restarts, shares the 100-seat queue and rejects the ot
  copy.begin();for(const p of copy.active)assert.ok(p.s>=-7&&Math.abs(p.l)<5.4);
 });
 test('time gaps interpolate first passage and use exact finish times',()=>{
- const race=new Race();race.phase='race';race.time=12;race.front=20;race.frontTime=12;
+ const race=giftRace();race.phase='race';race.time=12;race.front=20;race.frontTime=12;
  race.splits[32]=8;race.splits[33]=8.5;
  const leader={id:'a',s:20,finish:null},chaser={id:'b',s:16.25,finish:null};
  assert.equal(race.gap(leader,leader),0);assert.equal(race.gap(chaser,leader),3.75);

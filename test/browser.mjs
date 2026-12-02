@@ -24,6 +24,9 @@ try{
   await page.goto(base,navigation);await page.waitForFunction(()=>window.__arena?.state);
   await page.selectOption('#quality','low');
   await page.click('#auto'); // Capture lobby compositions without an automatic countdown.
+  assert.equal(await page.locator('#entryMode').inputValue(),'like');
+  await page.fill('#demoName','Özgür ŞİĞ');await page.click('#gift');
+  await page.waitForFunction(()=>window.__arena.marbleCount===1 && window.__arena.state.likes===1);
   await page.selectOption('#entryMode','comment');
   await page.waitForFunction(()=>window.__arena.state.entryMode==='comment');
   await page.fill('#demoName','Özgür ŞİĞ');await page.click('#gift');

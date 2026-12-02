@@ -322,10 +322,12 @@ function drawUI(){
   $('count').textContent=s.active.length+' / '+s.capacity+' BİLYE';$('queue').textContent='SIRADA '+s.queue.length;
   $('progress').style.width=(s.phase==='race'?(first?.s||0)/s.length*100:s.phase==='lobby'?(40-s.remaining)/40*100:100)+'%';
   $('section').textContent=s.phase==='race'?section(first?.s||0,s.theme):s.phase==='lobby'?'Katılım açık':'Katılım sonraki yarışa';
-  const comment=s.entryMode==='comment',hint=comment?'Yoruma “Hadi Yarışalım” yaz · Kişi başına tek bilye':'Bir hediye · Bir yarış · Kişi başına tek bilye';
+  const like=s.entryMode==='like',comment=s.entryMode==='comment';
+  const hint=like?'Yayını beğen, yarışa katıl · Kişi başına tek bilye':comment?'Yoruma “Hadi Yarışalım” yaz · Kişi başına tek bilye':'Bir hediye · Bir yarış · Kişi başına tek bilye';
   $('entryMode').value=s.entryMode;$('camera').value=s.director.camera;
-  $('gift').textContent=comment?'Hadi Yarışalım yaz':'Hediye gönder';
+  $('gift').textContent=like?'Yayını beğen':comment?'Hadi Yarışalım yaz':'Hediye gönder';
   stage.classList.toggle('racing',s.phase==='race');stage.classList.toggle('finishing',s.phase==='results');
+  $('invite').textContent=like?'Yayını beğen, sonraki yarışa katıl.':'Sonraki yarış başlamadan önce hediye gönder, yarışa katıl.';
   $('invite').hidden=comment||s.mode!=='live'||s.connection.state!=='connected'||s.phase!=='race'||s.paused||s.round%3!==1||s.time<74||s.time>79;
   $('rule').textContent=s.phase==='race'?s.active.filter(p=>p.finish!==null).length+' / '+s.targetFinishers+' finiş · İlk '+s.targetFinishers+' tamamlanınca yarış biter · Hedef ≈ 2 dk':s.phase==='lobby'?hint:'Yeni katılımcılar sonraki yarışa alınır.';
   $('centerMessage').hidden=s.phase!=='lobby'||s.active.length>0;
@@ -356,7 +358,7 @@ function drawUI(){
   $('connectionTitle').textContent={demo:'Deneme modu',connected:'TikTok LIVE bağlı',offline:'TikTok bağlantısı yok',connecting:'TikTok bağlanıyor',warning:'Bağlantı uyarısı',error:'Kayıt hatası'}[s.connection.state]||s.connection.state;
   $('connectionText').textContent=s.connection.message;$('connectionDot').style.background=s.connection.state==='connected'?'#77f3d4':'#ffc879';
   $('liveComments').hidden=s.mode!=='live';
-  $('liveComments').textContent='Alınan yorum: '+s.liveCommentCount+(s.lastEntryNotice?' · '+s.lastEntryNotice:'');
+  $('liveComments').textContent=(like?'Alınan beğeni: '+s.likes:'Alınan yorum: '+s.liveCommentCount)+(s.lastEntryNotice?' · '+s.lastEntryNotice:'');
   $('demoCard').hidden=s.mode!=='demo';$('connect').textContent=s.mode==='demo'?'Canlıya bağlan · denemeyi temizle':'Canlı bağlantıyı başlat';
   $('pause').textContent=s.paused?'Devam et':'Duraklat';$('auto').textContent='Otomatik: '+(s.auto?'açık':'kapalı');
   $('start').disabled=s.phase!=='lobby'||!s.active.length;$('next').disabled=s.phase!=='results';
@@ -391,7 +393,7 @@ for(const [id,setting] of [['closePass','close']]){
 $('trackSelect').onchange=()=>control('track',{theme:$('trackSelect').value});
 $('entryMode').onchange=()=>control('entryMode',{value:$('entryMode').value});
 $('camera').onchange=()=>control('camera',{value:$('camera').value});
-$('gift').onclick=()=>control(state?.entryMode==='comment'?'demoComment':'demoGift',{name:$('demoName').value,text:'Hadi Yarışalım'});
+$('gift').onclick=()=>control(state?.entryMode==='like'?'demoLike':state?.entryMode==='comment'?'demoComment':'demoGift',{name:$('demoName').value,text:'Hadi Yarışalım'});
 $('connect').onclick=()=>control('connect',{username:$('username').value});
 $('quality').onchange=()=>{
   const low=$('quality').value==='low';renderer.setPixelRatio(low?1:Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=!low;resize();
