@@ -1,0 +1,12 @@
+FREE3D kullanımı hakkında
+
+İncelenen sayfada Architecture, Vehicles, Furniture, Electronics, Plants gibi kategoriler ve OBJ/FBX/Blend gibi formatlar listeleniyor.
+Bu yarış oyunu için çevre ve engel tarafında özellikle şu tip modeller uygundur:
+- ev içi parkur: living room, couch, table, lamp, kitchen props
+- liman/fabrika: industrial warehouse, crates, containers, pipes, forklifts
+- havalimanı: terminal props, luggage carts, interior props
+- metro: station props, benches, panels, train interior parts
+- marina/resort: palm, deck chair, parasol, planter, yacht-side props
+
+Bu pakete gerçek Free3D dosyaları eklenmedi; çünkü model bazında lisans ve indirme yöntemi değişebilir.
+Eğer istersen bir sonraki adımda bana 5-10 net model linki ver; onları tek tek seçip oyun klasörüne entegre edecek sürümü hazırlayayım.

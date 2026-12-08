@@ -5,12 +5,21 @@
 <main>
   <section id="stage" aria-label="Yarış yayını">
     <canvas id="scene"></canvas><div class="vignette"></div><svg id="labelLines" aria-hidden="true"></svg><div id="labels"></div>
+    <svg id="raceMap" viewBox="0 0 152 188" role="img" aria-label="Pistteki bilyelerin canlı konumları">
+      <defs><path id="mapCourse" class="map-line"/><pattern id="finishChecks" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fafafa"/><path d="M0 0h2v2H0z M2 2h2v2H2z" fill="#18232b"/></pattern></defs>
+      <use href="#mapCourse" stroke="#081218" stroke-width="6"/><use href="#mapCourse" stroke="#e5edef" stroke-width="2.8"/>
+      <g class="map-finish"><rect x="-5" y="-3" width="10" height="6" rx=".5" fill="url(#finishChecks)"/></g>
+      <g class="map-dots" stroke-width="1.1"></g>
+    </svg>
     <header class="hud"><div class="brand"><span class="brand-dot"></span>YARIŞ ARENASI <span id="modeBadge">DENEME</span></div>
       <div class="headline"><div><span class="eyebrow" id="round">YARIŞ 01</span><h1 id="phase">ARENA HAZIR</h1></div><div id="clock">40<span>SN</span></div></div>
       <div class="track-line"><span id="theme">NEON ARENA</span><span id="count">0 / 100 BİLYE</span></div>
       <div class="progress"><i id="progress"></i></div>
     </header>
     <div id="invite" hidden>Sonraki yarış başlamadan önce hediye gönder, yarışa katıl.</div>
+    <aside id="timingTower" hidden aria-label="İlk on ve lidere saniye farkı">
+      <div class="tower-head"><b>YARIŞ</b><span>LİDERE FARK · sn</span></div><ol></ol>
+    </aside>
     <ol id="leaders" aria-label="Canlı sıralama"></ol>
     <div id="centerMessage"><h2>İlk yarışçı bekleniyor</h2></div>
     <section id="standingsOverlay" hidden><strong>Genel tablo</strong><ol id="standingsAir"></ol></section>
@@ -25,15 +34,23 @@
     <div class="desk-head"><span class="eyebrow">OZ’ERA / LIVE PLAY</span><h2>Yayın masası</h2><p>Parkur akar. Reji anı yakalar.</p></div>
     <div class="status"><span id="connectionDot"></span><div><b id="connectionTitle">Motor bağlanıyor</b><p id="connectionText">Yerel yarış sunucusu bekleniyor.</p></div></div>
     <section class="card"><div class="card-title"><h3>Yarış kontrolü</h3><span id="fps">— FPS</span></div>
+      <p id="raceMode">Deneme yarışı</p>
+      <button id="demo" class="full" hidden>Denemeye geç</button>
+      <button id="resumeLive" class="full" hidden>Canlı yayına geç · yeni lobi</button>
+      <section id="liveRoster" hidden>
+        <p id="viewerCount"></p>
+        <button class="full" id="liveFill">Geçmiş izleyicilerle 100’e tamamla</button>
+        <button class="full" id="newLiveLobby" hidden>Yeni canlı lobi aç</button>
+      </section>
       <div class="buttons"><button id="start" class="primary">Yarışı başlat</button><button id="pause">Duraklat</button></div>
       <div class="buttons"><button id="auto">Otomatik: açık</button><button id="next">Sonraki tur</button></div>
       <div class="form-row"><label for="entryMode">Katılım modu</label><select id="entryMode"><option value="like">Beğeni ile katılım</option><option value="gift">Hediye ile katılım</option><option value="comment">Hadi Yarışalım yorumu</option></select></div>
-      <div class="form-row"><label for="trackSelect">Parkur</label><select id="trackSelect"><option value="neon">Neon Arena</option><option value="nature">Doğa Yarışı</option><option value="ice">Buz Vadisi</option><option value="lava">Lav Fabrikası</option><option value="highway">Otoban</option></select></div>
-      <div class="form-row"><label for="camera">Kamera</label><select id="camera"><option value="auto">Otomatik reji</option><option value="wide">Geniş takip</option><option value="overview">Parkur genel görünüm</option><option value="close">Lider yakın çekim</option><option value="side">Yan takip</option><option value="chase">Alçak takip</option><option value="front">Önden takip</option><option value="drone">Tepeden takip</option></select></div>
-      <div class="form-row"><label for="closePass">Lider geçişinde yakın çekim</label><input id="closePass" type="checkbox" checked></div>
-      <div class="form-row"><label for="quality">Görüntü</label><select id="quality"><option value="high">Yüksek</option><option value="low">Performans</option></select></div>
+      <div class="form-row"><label for="trackSelect">Parkur</label><select id="trackSelect"><option value="citygp">Gece Şehir GP</option><option value="desertgp">Çöl Işıkları GP</option><option value="mountaingp">Dağ Zirvesi GP</option><option value="marinagp">Sahil Marina GP</option><option value="forestgp">Orman Köprüleri GP</option><option value="glaciergp">Buzul Geçidi GP</option><option value="volcanogp">Volkan Krateri GP</option><option value="highwaygp">Gün Batımı Otoyol GP</option><option value="lunargp">Ay Üssü GP</option><option value="dockgp">Endüstriyel Liman GP</option><option value="housegp">Malikâne GP</option><option value="museumgp">Sanat Müzesi GP</option><option value="airportgp">Havalimanı GP</option><option value="metrogp">Metro İstasyonu GP</option><option value="factorygp">Robot Fabrikası GP</option><option value="gardengp">Botanik Bahçe GP</option><option value="aquariumgp">Okyanus Akvaryumu GP</option><option value="stadiumgp">Şampiyonluk Stadyumu GP</option><option value="canyongp">Kızıl Kanyon GP</option><option value="hotelgp">Lüks Resort GP</option></select></div>
+      <div class="form-row"><label for="camera">Kamera</label><select id="camera"><option value="auto">Otomatik reji</option><option value="center">Merkez takip</option><option value="wide">Geniş takip</option><option value="topten">İlk 10 • Akıllı geniş takip</option><option value="overview">Parkur genel görünüm</option><option value="front">Önden takip</option><option value="drone">Tepeden takip</option></select></div>
+      <div class="form-row"><label for="quality">Görüntü</label><select id="quality"><option value="high">Akıcı · Net PBR (önerilen)</option><option value="ultra">Ultra · SSR (ağır)</option><option value="low">Performans</option></select></div>
       <div class="form-row"><label for="sound">Özgün synth ve efektler</label><input type="checkbox" id="sound"></div>
     </section>
+    <section class="card" id="recordCard"><div class="card-title"><h3>Yarış videosu</h3><span class="pill">MP4 · H.264 + AAC · 1080 × 1920</span></div><div class="form-row"><label for="recordAuto">Her yarışı otomatik kaydet</label><input id="recordAuto" type="checkbox"></div><p id="recordStatus" role="status">Otomatik kayıt kapalı; WhatsApp uyumlu H.264 MP4 için açabilirsin.</p><button id="downloadRace" class="full primary" disabled>Uyumlu MP4 videoyu indir</button><a id="recordBroadcast" class="button full" href="/?broadcast=1&amp;record=1" target="_blank" rel="noopener">Kayıtlı temiz yayın ekranını aç ↗</a><p>Yayın masasında kayıt için bu sekmeyi; kayıtlı temiz yayında ise o pencereyi açık ve görünür tut. Geri sayım, yarış ve sonuç ekranı kaydedilir. Yeni kayıt başladığında önceki tamamlanmış video indirilene kadar korunur.</p></section>
     <section class="card" id="timingCard" hidden><details><summary>Tüm yarışmacıların lidere farkı</summary><ol id="allGaps"></ol></details></section>
     <section class="card"><h3>Genel tablo</h3><ol id="standingsDesk"></ol></section>
     <section class="card" id="demoCard"><div class="card-title"><h3>Deneme alanı</h3><span class="pill">TİKTOK GEREKMEZ</span></div>
@@ -44,17 +61,17 @@
     <section class="card"><div class="card-title"><h3>TikTok LIVE</h3><span class="pill">SALT OKUMA</span></div>
       <p id="liveComments" hidden></p>
       <label for="username">TikTok kullanıcı adın</label><input id="username" placeholder="@kullaniciadi" autocomplete="off" maxlength="64">
-      <button id="connect" class="full">Canlıya bağlan · denemeyi temizle</button>
-      <div class="buttons"><button id="disconnect">Bağlantıyı durdur</button><button id="demo">Deneme moduna dön</button></div>
+      <button id="connect" class="full">Canlıya bağlan</button>
+      <button id="disconnect" class="full">TikTok bağlantısını durdur</button>
       <p>Beğeniler, hediyeler ve yorumlar bağlantı açıkken alınır. Yarış sırasında gelen yeni katılımcılar sonraki tura kaydolur. Seri hediyeler seri tamamlandığında işlenir.</p>
     </section>
     <section class="card"><div class="card-title"><h3>Yayın ekranı</h3><span class="pill">9:16</span></div>
       <a class="button full" href="/?broadcast=1" target="_blank" rel="noopener">Temiz yayın ekranını aç ↗</a>
       <p>Kontroller bu sekmede kalır. Temiz yayın penceresinde M tuşu yayın masasını ayrı sekmede açar. LIVE Studio / OBS için 1080 × 1920. Alt %20, TikTok yorumları için ayrıldı. Yayın ekranında sesi ayrıca açabilirsin: bağlantıya <code>&amp;sound=1</code> ekle; tarayıcı otomatik sese izin vermelidir.</p>
     </section>
-    <section class="card"><h3>İzleyici komutları</h3><p><b>!bilyem</b> → sıra bilgisi ve uygun anda yakın çekim.<br><b>!neon · !doga · !buz · !lav · !otoban</b> → sonraki parkuru seç.</p><p id="votes">Henüz oy yok.</p></section>
+    <section class="card"><h3>İzleyici komutları</h3><p><b>!bilyem</b> → sıra bilgisi ve uygun anda yakın çekim.<br><b>!sehir · !colgp · !zirve · !marina · !orman · !buzul · !volkan · !otoyol · !ayussu · !limangp · !ev · !muze · !ucak · !metro · !fabrika · !bahce · !akvaryum · !stad · !kanyon · !otel</b> → sonraki parkuru seç.</p><p id="votes">Henüz oy yok.</p></section>
     <section class="card"><div class="card-title"><h3>Olay akışı</h3><a href="/results.csv">Sonuçları indir ↓</a></div><ol id="log"></ol></section>
-    <p class="footer">Yarış Arenası 0.6 · Fizik sunucuda, reji ekranda.<br>Ek hediyeler hız veya ikinci bilye vermez.</p>
+    <p class="footer">Yarış Arenası 1.7.0 · Fizik sunucuda, reji ekranda.<br>Ek hediyeler hız veya ikinci bilye vermez.</p>
   </aside>
 </main><div id="toast" role="status" hidden></div>
 <script type="module" src="/app.js"></script>

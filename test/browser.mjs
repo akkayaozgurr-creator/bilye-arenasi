@@ -45,7 +45,7 @@ try{
     await page.waitForFunction(count=>window.__arena.marbleCount===count,n);
     assert.equal(await page.locator('#labels .name-label').count(),n);
   }
-  for(const theme of ['nature','ice','lava','highway','neon']){
+  for(const theme of ['citygp','desertgp','mountaingp','marinagp','forestgp','glaciergp','volcanogp','highwaygp','lunargp','dockgp']){
     await page.selectOption('#trackSelect',theme);await page.waitForFunction(key=>window.__arena.state.theme===key,theme);
     assert.equal(await page.locator('#trackSelect').inputValue(),theme);
   }
@@ -85,6 +85,10 @@ try{
   assert.equal(await page.locator('#stage img').count(),0);
   await page.click('#start');await page.waitForFunction(()=>window.__arena.state.phase==='race');
   assert.equal(await page.locator('#replayPass,#replayBadge').count(),0);
+  await page.locator('#stage.race-only').waitFor();
+  for(const overlay of ['.hud','.bottom-hud','#leaders','#event','#invite']){
+    assert.equal(await page.locator('#stage '+overlay).isVisible(),false);
+  }
   assert.ok(await page.locator('#standingsDesk').isVisible());
   await page.locator('#stage').screenshot({path:'test-results/race.png'});
   await page.click('#pause');await page.waitForFunction(()=>window.__arena.state.paused);

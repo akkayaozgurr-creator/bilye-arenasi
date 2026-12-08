@@ -1,0 +1,14 @@
+Yarış Arenası 1.7.0
+
+Kurulum:
+1. ZIP içeriğini mevcut oyun klasörüne çıkar.
+2. Dosyaların üzerine yazılmasını onayla.
+3. BASLAT.bat ile oyunu aç.
+4. Tarayıcıda Ctrl+F5 ile sert yenileme yap.
+
+Bu sürümde:
+- Bilye hareketi için zaman tamponlu akış (daha akıcı görünüm)
+- Tüm parkurlarda Gece Şehir GP tipi bilye görünümü
+- Merkez takip kamerası
+- Podyum yenilemesi ve podyum üstü billboard
+- WhatsApp uyumlu H.264 MP4 kayıt hedefi

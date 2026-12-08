@@ -24,5 +24,5 @@ for(const name of ['tiktok-live-connector','tiktok-live-proto']){
   if(!archive.ok)throw new Error('Source download failed: '+name);
   writeFileSync(join(sources,name+'-'+pkg.version+'.tar.gz'),Buffer.from(await archive.arrayBuffer()));
 }
-writeFileSync(join(dest,'OKU.txt'),'Yaris Arenasi 0.6\n\n1. ZIP dosyasini tamamen klasore cikarin.\n2. BASLAT.bat dosyasini acin.\n3. Deneme alanindan 100 bilye ekleyin ve yarisi baslatin.\n4. Gercek yayin icin TikTok kullanici adinizi yazip Canliya baglan dugmesine basin.\n5. Yayin ekranini 1080x1920 olarak LIVE Studio/OBS ile yakalayin.\n\nProgram penceresi acik kalmali. Kapatmak icin Ctrl+C.\nAyrintilar ve bilinen sinirlar README.md dosyasinda.\n');
+writeFileSync(join(dest,'OKU.txt'),'Yaris Arenasi 0.8.0\n\n1. Arsiv dosyasini tamamen klasore cikarin.\n2. BASLAT.bat dosyasini acin.\n3. Deneme alanindan 100 bilye ekleyin ve yarisi baslatin.\n4. Gercek yayin icin TikTok kullanici adinizi yazip Canliya baglan dugmesine basin.\n5. Yayin ekranini 1080x1920 olarak LIVE Studio/OBS ile yakalayin.\n\nProgram penceresi acik kalmali. Kapatmak icin Ctrl+C.\nAyrintilar ve bilinen sinirlar README.md dosyasinda.\n');
 console.log('Portable package ready: '+dest);

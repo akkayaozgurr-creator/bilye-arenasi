@@ -1,0 +1,9 @@
+YARIŞ ARENASI 0.8.0 — 10 GRAND PRIX
+
+Mevcut dört GP korunmuştur. Yeni altı GP: Orman Köprüleri, Buzul Geçidi, Volkan Krateri, Gün Batımı Otoyol, Ay Üssü, Endüstriyel Liman.
+Her parkurun kendine özgü güzergâhı, çevre geometrileri, arka planı ve tabelası bulunur.
+
+KURULUM: ZIP dosyasını tamamen açın. BASLAT.bat dosyasını çalıştırın. Güncel Chrome veya Edge kullanın.
+MP4: Yarış videosu kartında otomatik kaydı açık bırakın. Yarışın geri sayımından itibaren kayıt başlar. Sonuç ekranı göründükten yaklaşık 6 saniye sonra MP4 videoyu indir düğmesi etkinleşir. Video 1080 × 1920 piksel; 30 FPS hedefi, gerçek kare hızı donanıma bağlıdır. Kayıt sekmesi açık ve görünür olmalıdır. Canlı yayın için Kayıtlı temiz yayın ekranını aç bağlantısını kullanabilirsiniz; tamamlanan MP4 yayın masasına iletilir. Yayın masası açık kalmalıdır. Son tamamlanan kayıt tarayıcı belleğinde kalır; yeni kayıt bitmeden veya sayfayı kapatmadan önce indirin. Ses seçili ve tarayıcı AAC destekliyorsa oyun müziği/efektleri de kaydedilir. Desteklenmeyen tarayıcılarda kayıt yapılmaz.
+
+Deneme ve TikTok bağlantı akışı önceki sürümden korunmuştur. Gerçek TikTok LIVE hesabında ve Windows donanımında ayrıca test edilmelidir.

@@ -1,0 +1,9 @@
+YARIŞ ARENASI 1.5.0 — KÜMÜLATİF GÜNCELLEME
+
+Oyunu kapatın. Mevcut oyun klasöründeki data klasörünü yedekleyin. ZIP içeriğini mevcut 0.8.0 veya sonraki oyun klasörüne çıkarıp üzerine yazmayı onaylayın. BASLAT.bat ile açın. Görüntü ayarında Yüksek · Net PBR önerilir. Önceki sürümdeki yarım yarış yeni zamanlama nedeniyle lobiye alınır; katılımcılar korunur. Kullanıcı kayıtları pakete dahil değildir.
+
+20 parkurun tamamında siyaha yakın ortak asfalt. 90 saniyede yarış sonucu açılır; finişe ulaşanlar gerçek finiş süreleriyle, diğerleri pist ilerlemesine göre sıralanır. 5 saniyelik başlangıç sayacı, lobi ve sonuç ekranı yarış süresine dahil değildir. Tüm fizik simülasyonu aynı 2x hızda ilerler; kişiye özel hızlandırma yoktur. Duraklatma yarış saatini durdurur.
+
+20 arka plan yeniden işlendi ve 4096×2048 olarak doğrulandı. Dikey uzatma artefaktları azaltıldı, doğrudan örnekleme eklendi. Gerçek yeni yüksek çözünürlüklü fotoğraflar indirilmedi. Grafik sürücüsü kısıtı nedeniyle son oyun içi görüntü, FPS ve MP4 doğrulanmadı.
+
+9/9 seçili otomatik test başarılı. Üç bilyeli tam yarışlar: Gece Şehir 77.31 sn, Orman Köprüleri 79.96 sn, Şampiyonluk Stadyumu 76.68 sn. Hepsinde üç bilye de finiş yaptı. Diğer parkurlarda 90 saniye sınırı ve kısa fizik kontrolü yapıldı; tam yarış testi yapılmadı.

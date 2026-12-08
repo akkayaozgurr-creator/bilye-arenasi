@@ -1,0 +1,7 @@
+Yarış Arenası 1.0.0
+
+Bu sürümde engel görünümleri yenilendi.
+- Seçilen yeni engel stili oyun içine taşındı: 01 Döner Kol, 04 Yükselen Bloklar, 10 Sıkıştıran Kapı.
+- Klasik engeller daha detaylı metal çerçeve, ışıklı paneller ve zengin parçalara kavuştu.
+- Pist dışına çıkan bilyelerin son sıraya dönme kuralı korunuyor.
+- 20 parkur, geniş kamera ve MP4 kayıt özellikleri korunuyor.

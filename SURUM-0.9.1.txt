@@ -1,0 +1,9 @@
+Yarış Arenası 0.9.1
+
+Bu güncelleme şunları ekler:
+- Pist dışına çıkan bilyeler artık güvenli şekilde piste geri alınır ve son sıraya düşecek şekilde cezalı döner.
+- Dönüş anında hızları biraz düşük başlatılır; böylece geri geldiklerinde anında avantaj kazanmazlar.
+- Free3D tarzı harici 3D model kullanımına hazırlık notları eklendi.
+
+Not: Bu pakette doğrudan Free3D modeli dahil edilmemiştir. Sebep: model bazında lisans ve indirme erişimi farklıdır.
+Uygun ücretsiz modeller seçilerek daha sonraki sürüme gömülebilir.

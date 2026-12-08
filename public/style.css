@@ -29,3 +29,28 @@ body.broadcast #stage{position:relative;top:0;align-self:center;width:min(100vw,
 #podium h2{display:none}#podiumRows{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:2cqw;overflow:hidden}
 #podium .podium-row{gap:.7cqw;padding:.55cqw 0!important}#podium .podium-row b{font-size:2.5cqw!important}#podium .podium-row span{font-size:2.35cqw!important;white-space:nowrap}#podium .podium-row small{font-size:1.9cqw}
 #podium #comeback{margin:.65cqw 0 0;font-size:1.9cqw}#stage.finishing .bottom-hud,#stage.finishing #event{display:none}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(2,6,10,.26) 100%)}
+
+/* The desk stays interactive while the vertical stage carries the race feed. */
+#stage.race-only > :not(#scene):not(#raceMap):not(#timingTower):not(#labels):not(#labelLines),#stage.race-only::after{display:none!important}
+body.broadcast:has(#stage.race-only) #deskReturn{display:none}
+#raceMap{display:none;position:absolute;left:4%;top:14%;width:25%;height:auto;z-index:3;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #051019b3)}
+
+#timingTower{position:absolute;top:10%;right:3%;width:35%;z-index:5;color:#f6f6f8;pointer-events:none;background:rgb(12 15 22 / 90%);border-top:.55cqw solid #f54843;border-radius:1.5cqw .4cqw .6cqw .6cqw;overflow:hidden;font-variant-numeric:tabular-nums;box-shadow:0 .5cqw 2cqw #0005}
+#timingTower .tower-head{display:flex;align-items:baseline;justify-content:space-between;padding:1.25cqw 1cqw;background:#212531}
+#timingTower .tower-head b{font-style:italic;font-size:2.65cqw}
+#timingTower .tower-head span{font-size:1.65cqw;font-weight:700;color:#d5dae3}
+#timingTower ol{list-style:none;padding:0;margin:0}
+#timingTower li{display:grid;grid-template-columns:3.4cqw minmax(0,1fr) auto;align-items:center;gap:.65cqw;padding:.75cqw .8cqw;border-top:1px solid #ffffff16;font-size:2.18cqw;line-height:1.25}
+#timingTower li b{font-style:italic;color:#e6e8ee}
+#timingTower li span{border-left:.65cqw solid var(--marble);padding-left:.8cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+#timingTower li small{font-size:2.12cqw;color:#e5e8eb}
+#timingTower li:first-child small{color:#ffd579;font-weight:bold}
+#stage.race-only .name-label{font-size:clamp(7px,1.95cqw,21px);padding:.34cqw .7cqw;max-width:28cqw}
+
+/* Clear broadcast: preserve legibility without tinting the race surface. */
+#stage .vignette{background:linear-gradient(to bottom,rgba(5,11,18,.55),transparent 21%,transparent 84%,rgba(5,11,18,.35));pointer-events:none}
+#stage.racing .vignette,#stage.race-only .vignette{opacity:.42}
+#scene{filter:none;image-rendering:auto}
+
+#stage.finishing #podium{top:72%;left:5%;right:5%;background:#101522f2;border:1px solid #d5a74e;border-radius:8px}#stage.finishing #podium .eyebrow{color:#ffce6b;letter-spacing:.18em}#stage.finishing .podium-row b{color:#ffca66}#stage.finishing .vignette{background:linear-gradient(#09101f90,transparent 23%,transparent 71%,#09101fe0)}

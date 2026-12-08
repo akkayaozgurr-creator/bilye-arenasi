@@ -1,0 +1,11 @@
+YARIS ARENASI 0.9.0 — BIRIKIMLI GUNCELLEME
+
+0.7.7 veya 0.8.0 kurulumu uzerine uygulanabilir.
+1. Oyunu ve acik sunucu penceresini kapat.
+2. Mevcut oyun klasorunu yedekle (ozellikle data klasoru).
+3. ZIP icerigini BASLAT.bat ile ayni klasore cikar; dosyalarin uzerine yaz.
+4. BASLAT.bat dosyasini calistir.
+5. Kamera menusunden Ilk 10 - Akilli genis takip sec.
+
+20 parkur, 3 reklam/parkur, 30-35 / 60-65 sn siralama. Dikey MP4 sistemi korunmustur.
+39 otomatik test basarili. 20 sahne, 3 reklam ve ornek 10 bilye kamera kadrajlari kod seviyesinde dogrulandi. Tarayici yerel adresi engellediginden gercek oyun goruntusu ve MP4 kaydi burada test edilemedi.

@@ -1,0 +1,7 @@
+YARIŞ ARENASI 1.1.0 — GRAFİK VE ENGEL GÜNCELLEMESİ
+
+Kurulum: Oyunu kapatın. ZIP içindeki dosyaları 0.8.0 veya daha yeni oyun klasörüne, alt klasörleri koruyarak çıkarın. Üzerine yazmayı onaylayın. BASLAT.bat ile başlatın. Önce mevcut klasörün yedeğini alın.
+
+20 GP, her pistte dört hareketli mekanizma bölgesi (döner kol, yükselen blok, sıkıştıran kapı, sallanan çekiç), 14–16 klasik engel, üç reklam panosu, önceki GP yol kaplamaları, yüksek kalite modunda GTAO ve bloom. Önceki kamera, sıralama ve MP4 sistemi korunmuştur.
+
+Not: Bu geliştirme sürümüdür. Önizlemeler çevrimdışı renderdır; canlı tarayıcı görüntüsü, FPS, video kaydı ve tüm yarışların uçtan uca çalışması doğrulanmamıştır. Harici Free3D ve araştırılan üçüncü taraf repo modelleri eklenmemiştir. Yavaşlama olursa Görüntü > Performans seçin.

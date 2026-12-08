@@ -1,0 +1,7 @@
+YARIŞ ARENASI 1.2.0 — KÜMÜLATİF GÜNCELLEME
+
+Kurulum: Oyunu kapatın ve klasörün yedeğini alın. ZIP içindeki dosyaları mevcut 0.8.0 veya daha yeni oyun klasörüne, alt klasörleri koruyarak çıkarın. Üzerine yazmayı onaylayın. BASLAT.bat ile başlatın.
+
+20 GP parkurunun tamamı asfalt PBR yol yüzeyini kullanır. Parkur güzergâhları ve çevre temaları korunur. Her parkurda 28–32 klasik engel ve 14 hareketli engel parçası (8 bölge), üç billboard; çöl ve stadyum tribünlerinde 3D bilye seyirciler. Mevcut panoramalar 4K boyuta yükseltildi; yeni gerçek 4K fotoğraflar değildir.
+
+Kontrol: 20 pistin engel sayıları ve üç otomatik test başarılı. Canlı WebGL, FPS ve MP4 kaydı uçtan uca doğrulanmadı. 1.2.0 asfalt değişikliği için yeni görsel render alınmadı.

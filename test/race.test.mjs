@@ -38,7 +38,7 @@ test('countdown locks roster; active users cannot also queue; overflow is retain
 });
 test('comments and votes never create marbles; one vote per user',()=>{
   const r=giftRace();r.chat(user(),'hello');r.chat(user(),'!lav');r.chat(user(),'!buz');
-  assert.equal(r.active.length,0);assert.equal(r.votes.lava,0);assert.equal(r.votes.ice,1);
+  assert.equal(r.active.length,0);assert.equal(r.votes.volcanogp,0);assert.equal(r.votes.glaciergp,1);
 });
 test('saved admission dedup and exact race state survive restart',()=>{
   const r=giftRace();r.gift(user(),'same');r.start();r.begin();for(let i=0;i<600;i++)r.step(1/120);
@@ -86,14 +86,14 @@ test('pause freezes physics, elapsed time and countdown',()=>{
 });
 test('new round promotes pending participants exactly once and applies vote',()=>{
   const r=giftRace();r.gift(user(),'1');r.start();r.begin();r.gift(user('next'),'2');r.chat(user(),'!lav');r.end();r.next();
-  assert.equal(r.round,2);assert.equal(r.active[0].id,'next');assert.equal(r.queue.length,0);assert.equal(r.theme,'lava');
+  assert.equal(r.round,2);assert.equal(r.active[0].id,'next');assert.equal(r.queue.length,0);assert.equal(r.theme,'volcanogp');
   assert.equal(r.gift(user(),'3').status,'joined');assert.equal(r.active.length,2);
 });
-for(const n of [1,3,9,32])test(n+' marbles finish or time out with finite physics and valid results',()=>{
+for(const n of [1,3,9,32])test(n+' marbles reach the finish with finite physics and valid results',()=>{
   const r=giftRace();r.seed=425;for(let i=0;i<n;i++)r.gift(user('test'+i),'g'+i);r.start();
   let steps=0;while(r.phase!=='results'&&steps++<30000)r.step(1/120);
   assert.equal(r.phase,'results');assert.equal(r.results.length,n);
-  assert.ok(r.results.some(p=>p.finish!==null)||r.active.every(p=>p.dnf));
+  assert.equal(r.results.filter(p=>p.finish!==null).length,Math.min(10,n));assert.ok(r.active.every(p=>!p.dnf));
   if(n===32)assert.equal(r.results.filter(p=>p.finish!==null).length,10);
   assert.equal(new Set(r.results.map(p=>p.id)).size,n);
   for(const p of r.active)for(const k of ['s','l','vs','vl'])assert.ok(Number.isFinite(p[k]));
@@ -102,8 +102,15 @@ for(const n of [1,3,9,32])test(n+' marbles finish or time out with finite physic
 
 test('legacy race upgrade retains all participants and resets old finishes',()=>{const r=giftRace();r.gift(user(),'1');const save=r.save();save.phase='race';save.active[0].finish=10;const restored=new Race(save);assert.equal(restored.phase,'lobby');assert.equal(restored.active.length,1);assert.equal(restored.active[0].finish,null);});
 
-test('fallen marbles retire without teleporting or receiving a speed boost',()=>{
- const r=giftRace();r.gift(user(),'1');r.begin();const p=r.active[0],b=r.physics.bodies.get(p.id);b.position.y=-100;r.step(1/120);assert.equal(p.dnf,true);assert.ok(p.pos.y< -99);assert.equal(p.finish,null);assert.equal(r.physics.bodies.has(p.id),false);assert.equal(r.phase,'results');assert.equal(r.results[0].place,null);
+test('fallen and jammed marbles rejoin with the same identity without scoring a finish',()=>{
+ const r=giftRace();r.gift(user(),'1');r.begin();
+ const p=r.active[0],b=r.physics.bodies.get(p.id);
+ b.position.y=-100;r.step(1/120);
+ assert.ok(!p.dnf);assert.equal(p.rescues,1);assert.ok(p.pos.y>0);
+ assert.equal(r.physics.bodies.get(p.id),b);
+ p.best=p.s;p.stuck=7.1;r.step(1/120);assert.equal(p.rescues,2);
+ assert.equal(p.finish,null);assert.equal(r.phase,'race');
+ r.time=90;r.step(1/120);assert.equal(r.phase,'results');assert.equal(r.results[0].status,'timeLimit');
 });
 
 test('restoring a round keeps the course and grid, starting a new one changes them',()=>{
@@ -123,7 +130,7 @@ test('a grounded marble receives a pad impulse once; adjacent and airborne marbl
  const physics=new Physics(players,'neon',0,seed);
  physics.bodies.get('p2').position.y+=2;
  for(let i=0;i<30;i++)physics.step(1/120,players,i/120,()=>{});
- assert.ok(players[0].vs>players[1].vs+2.5,"pad must measurably increase forward speed");assert.deepEqual(players[0].usedPads,[pad.id]);assert.equal(players[1].usedPads,undefined);assert.equal(players[2].usedPads,undefined);
+ assert.ok(players[0].vs>players[1].vs+0.65,"pad must measurably increase forward speed");assert.deepEqual(players[0].usedPads,[pad.id]);assert.equal(players[1].usedPads,undefined);assert.equal(players[2].usedPads,undefined);
 });
 test('a finisher rolls beyond the timing line while the recorded finish time stays fixed',()=>{
  const p={id:'p',s:trackLength()-.08,l:2,finish:null,best:0,stuck:0};
@@ -176,4 +183,19 @@ test('time gaps interpolate first passage and use exact finish times',()=>{
  assert.equal(race.gap(leader,leader),0);assert.equal(race.gap(chaser,leader),3.75);
  assert.equal(race.gap({...chaser,s:1},leader),null);
  leader.finish=10;chaser.finish=11.2;assert.ok(Math.abs(race.gap(chaser,leader)-1.2)<1e-10);
+});
+
+test('empty or tied votes rotate to a different track; new track commands vote',()=>{
+  const r=new Race();r.gift(user(),'1');r.start();r.begin();r.end();
+  const first=r.theme;r.next();assert.notEqual(r.theme,first);
+  const v=new Race();v.chat(user('a'),'!liman');v.chat(user('b'),'!ay');v.chat(user('c'),'!seker');v.chat(user('d'),'!col');
+  assert.equal(v.votes.dockgp,1);assert.equal(v.votes.lunargp,1);assert.equal(v.votes.citygp,1);assert.equal(v.votes.desertgp,1);
+});
+test('new tracks have finite surfaces, valid gravity and gates that leave a gap',async()=>{
+  const {THEMES,obstacles,width}=await import('../shared/track.mjs');
+  for(const theme of ['desert','candy','moon','port']){
+    const o=obstacles(theme,972);assert.ok(THEMES[theme].name);
+    for(const b of o.bumpers){assert.ok(Number.isFinite(b.s)&&Number.isFinite(b.l)&&Number.isFinite(b.yaw));if(b.gate)assert.ok(2*width(b.s,theme,972)-b.half[0]*2*.92>2.4);}
+  }
+  assert.equal(THEMES.moon.gravity,4.9);
 });

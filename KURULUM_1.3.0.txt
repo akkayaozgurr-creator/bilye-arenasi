@@ -1,0 +1,9 @@
+YARIŞ ARENASI 1.3.0 — KÜMÜLATİF GÜNCELLEME
+
+Kurulum: Oyunu kapatın. ZIP içeriğini mevcut 0.8.0 veya sonraki oyun klasörüne çıkarın, üzerine yazmayı onaylayın. BASLAT.bat ile açın. Görüntü ayarını Yüksek seçin. Önce data klasörünü yedeklemeniz önerilir. Önceki sürümden yarım kalan yarış yeni fizik nedeniyle lobiye alınır; oyuncular korunur.
+
+FİZİK: Cannon-es çarpışma motoru korunarak fizik güncelleme döngüsü ve kurtarma yeniden yazıldı. Sıralamaya göre verilen yapay hız tamamen kaldırıldı. Eşit fizik katsayıları, 120 Hz adımlar, yuvarlanma direnci, düşük sekme, 8.5 m/s güvenlik sınırı, hız bandında en fazla 1.7 m/s ek itki. Pist dışına çıkan bilye geride, sıfır hızla yeniden başlar. Takılan bilye ileri ışınlanmaz. Geri dönüşte görsel ara konum hesaplanmaz.
+
+GÖRSEL: Tüm GP asfaltları ve 1.2.0 özellikleri korundu. Sis ve Bloom azaltıldı; daha keskin gölgeler, 4x'e kadar MSAA ve yüksek çözünürlükte işleme eklendi. Harici modeller veya gerçek yeni 4K HDRI eklenmedi; ağ erişimi başarısız oldu.
+
+TEST: 4 yeni otomatik fizik testi (20 GP dahil) geçti. Şehir GP, seed=425, 3 bilye: 168.19 saniyede tamamlandı. 100 bilye: 3 saniyelik simülasyon sonu tüm konum/hızlar sonlu ve hız sınırında. HTTP dosya kontrolü başarılı. WebGL yazılım sürücüsü başlatılamadı; son görünüm, Windows FPS, MP4 ve tüm 20 pistin uzun yarışları uçtan uca doğrulanmadı.

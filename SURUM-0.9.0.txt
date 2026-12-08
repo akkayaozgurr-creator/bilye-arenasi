@@ -1,0 +1,1 @@
+0.9.0 — 20 GP parkuru. Akıllı ilk 10 kamera. 30 saniyede 5 saniye sıralama. Her parkurda 3 takip reklamı. 0.8.0 video kaydı korunmuştur.

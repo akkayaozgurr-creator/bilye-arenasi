@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Race,RACE_LIMIT,SIM_RATE} from '../shared/race.mjs';
+import {GP_KEYS} from '../shared/track.mjs';
+import {Physics} from '../shared/physics.mjs';
+const setup=key=>{const r=new Race();r.seed=425;r.selectTrack(key);r.admit({id:'a',name:'A'});r.admit({id:'b',name:'B'});r.begin();return r;};
+test('all 20 tracks: deadline closes at 90 seconds, ranks real positions, no invented finish times',()=>{for(const key of GP_KEYS){const r=setup(key);r.active[0].s=42;r.active[1].s=60;r.time=89.99;r.physics={step(dt){assert.ok(dt<=.011*SIM_RATE)}};r.step(.05);assert.equal(r.phase,'results',key);assert.equal(r.time,RACE_LIMIT);assert.equal(r.results[0].id,'b');assert.equal(r.results[0].finish,null);assert.equal(r.results[0].status,'timeLimit');assert.equal(r.results[1].place,2);}});
+test('shared simulation clock and real finish timestamps',()=>{const r=setup('citygp');r.time=10;r.physics={step(dt,players,time){assert.ok(Math.abs(dt-.02)<1e-8);assert.ok(Math.abs(time-20.02)<1e-8);players[0].finish=20.01;}};r.step(.01);assert.ok(Math.abs(r.active[0].finish-10.005)<1e-8);assert.ok(Math.abs(r.snapshot().simTime-20.02)<1e-8);});
+test('pause freezes race deadline',()=>{const r=setup('citygp');r.time=89.99;r.paused=true;r.step(20);assert.equal(r.phase,'race');assert.equal(r.time,89.99);});
+test('timeout keeps genuine finishers ahead of nonfinishers',()=>{const r=setup('citygp');r.active[0].finish=42;r.active[1].s=300;r.closeAtLimit();assert.equal(r.results[0].finish,42);assert.equal(r.results[1].finish,null);assert.equal(r.results[1].status,'timeLimit');});

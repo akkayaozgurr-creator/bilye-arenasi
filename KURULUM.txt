@@ -1,0 +1,2 @@
+Mevcut oyun klasorune cikar, dosyalarin uzerine yaz, BASLAT.bat calistir.
+Bu paket 1.0.0 kümülatif guncellemedir.
